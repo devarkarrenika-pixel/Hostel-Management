@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary Meta -->
+    <title>DPCOE Hostel Gatepass Portal — Official Movement & Campus Safety System</title>
+    <meta name="description" content="Official Hostel Gatepass & Movement Management System for Dhole Patil College of Engineering, Pune. Apply for gatepass, track hostel exits, and manage campus safety securely.">
+    <meta name="keywords" content="DPCOE, hostel gatepass, Dhole Patil College of Engineering, hostel management, campus safety, student movement tracking, Pune college hostel">
+    <meta name="author" content="Dhole Patil College of Engineering, Pune">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#1e3a8a">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://{{ custom_domain }}/">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://{{ custom_domain }}/">
+    <meta property="og:title" content="DPCOE Hostel Gatepass Portal — Official Movement & Campus Safety System">
+    <meta property="og:description" content="Official Hostel Gatepass & Movement Management for Dhole Patil College of Engineering, Pune. Secure student movement tracking and warden approvals.">
+    <meta property="og:image" content="https://{{ custom_domain }}/static/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DPCOE Hostel Gatepass Portal branding image">
+    <meta property="og:site_name" content="DPCOE Hostel Gatepass Portal">
+    <meta property="og:locale" content="en_IN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DPCOE Hostel Gatepass Portal">
+    <meta name="twitter:description" content="Official Hostel Gatepass & Movement Management System for Dhole Patil College of Engineering, Pune.">
+    <meta name="twitter:image" content="https://{{ custom_domain }}/static/og-image.png">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+    <meta name="application-name" content="DPCOE Gatepass">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DPCOE Gatepass">
+
+    <!-- Font Optimisation: preconnect first, then load -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="https://unpkg.com/html5-qrcode" defer></script>
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- JSON-LD: Organization + WebApplication Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://{{ custom_domain }}/#organization",
+          "name": "Dhole Patil College of Engineering",
+          "url": "https://{{ custom_domain }}/",
+          "logo": "https://{{ custom_domain }}/static/favicon.svg",
+          "description": "Dhole Patil College of Engineering, Pune — a premier engineering institution.",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Pune",
+            "addressRegion": "Maharashtra",
+            "addressCountry": "IN"
+          }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://{{ custom_domain }}/#webapp",
+          "name": "DPCOE Hostel Gatepass Portal",
+          "url": "https://{{ custom_domain }}/",
+          "description": "Official Hostel Gatepass & Movement Management System for Dhole Patil College of Engineering, Pune.",
+          "applicationCategory": "EducationApplication",
+          "operatingSystem": "Web",
+          "publisher": { "@id": "https://{{ custom_domain }}/#organization" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://{{ custom_domain }}/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://{{ custom_domain }}/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <!-- Google Analytics 4 — Replace G-XXXXXXXXXX with your Measurement ID -->
+    <!--
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    -->
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ===== COOKIE CONSENT BANNER ===== -->
+<div id="cookieBanner" class="cookie-banner hidden" role="dialog" aria-label="Cookie Consent" aria-describedby="cookieBannerDesc">
+    <div class="cookie-banner-inner">
+        <div class="cookie-banner-text">
+            <strong>🍪 Cookie Notice</strong>
+            <p id="cookieBannerDesc">We use essential cookies to keep you logged in and optional analytics cookies to improve this portal. You can manage your preferences at any time.</p>
+        </div>
+        <div class="cookie-banner-actions">
+            <button class="btn btn-secondary btn-sm" id="cookiePrefBtn" onclick="openCookiePrefs()">Manage Preferences</button>
+            <button class="btn btn-secondary btn-sm" id="cookieRejectBtn" onclick="rejectCookies()">Reject Optional</button>
+            <button class="btn btn-primary btn-sm" id="cookieAcceptBtn" onclick="acceptAllCookies()">Accept All</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== COOKIE PREFERENCES PANEL ===== -->
+<div id="cookiePrefModal" class="cookie-pref-modal hidden" role="dialog" aria-modal="true" aria-label="Cookie Preferences">
+    <div class="cookie-pref-backdrop" onclick="closeCookiePrefs()"></div>
+    <div class="cookie-pref-box">
+        <div class="cookie-pref-header">
+            <h3>Cookie Preferences</h3>
+            <button class="close-btn" onclick="closeCookiePrefs()" aria-label="Close preferences">✕</button>
+        </div>
+        <div class="cookie-pref-body">
+            <div class="cookie-pref-item">
+                <div class="cookie-pref-info">
+                    <strong>Essential Cookies</strong>
+                    <p>Required for login sessions and security. Cannot be disabled.</p>
+                </div>
+                <label class="toggle-switch disabled">
+                    <input type="checkbox" checked disabled>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="cookie-pref-item">
+                <div class="cookie-pref-info">
+                    <strong>Analytics Cookies</strong>
+                    <p>Help us understand portal usage and improve the experience.</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="analyticsCookieToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="cookie-pref-item">
+                <div class="cookie-pref-info">
+                    <strong>Functional Cookies</strong>
+                    <p>Remember your preferences such as language and display settings.</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="functionalCookieToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+        <div class="cookie-pref-footer">
+            <button class="btn btn-secondary btn-sm" onclick="closeCookiePrefs()">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="saveCookiePrefs()">Save Preferences</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== AUTHENTICATION PAGE ===== -->
+<section id="authPage" class="auth-page" aria-label="Authentication">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="brand">
+                <div class="brand-icon-wrapper" aria-hidden="true">
+                    <img src="{{ url_for('static', filename='gate-icon.jpg') }}" alt="DPCOE Gate Icon" class="brand-svg" style="width:36px;height:36px;object-fit:contain;filter:invert(1);">
+                </div>
+                <div>
+                    <div class="brand-institution">Dhole Patil College of Engineering</div>
+                    <h1>Hostel Gatepass Portal</h1>
+                    <p>Official Movement &amp; Campus Safety Management</p>
+                </div>
+            </div>
+
+            <div class="tabs-segmented" role="tablist">
+                <button id="loginTab" class="tab-btn active" onclick="showLogin()" role="tab" aria-selected="true" aria-controls="loginForm">
+                    <i data-lucide="log-in" aria-hidden="true"></i> Sign In
+                </button>
+                <button id="registerTab" class="tab-btn" onclick="showRegister()" role="tab" aria-selected="false" aria-controls="registerForm">
+                    <i data-lucide="user-plus" aria-hidden="true"></i> Student Registration
+                </button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="auth-form" onsubmit="login(event)" aria-label="Sign in form">
+                <div class="form-group">
+                    <label for="loginRole">Account Type</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="user-check" aria-hidden="true"></i>
+                        <select id="loginRole" onchange="toggleLoginFields()">
+                            <option value="student">Student Portal</option>
+                            <option value="warden">Hostel Warden Portal</option>
+                            <option value="watchman">Campus Security / Watchman Portal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="studentLoginFields" class="form-group">
+                    <label for="loginStudentId">Student Roll / Registration ID</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="id-card" aria-hidden="true"></i>
+                        <input id="loginStudentId" autocomplete="username" required placeholder="e.g. CE2026001">
+                    </div>
+                </div>
+
+                <div id="wardenLoginFields" class="form-group hidden">
+                    <label for="loginUsername" id="usernameLabel">Staff Username</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="shield" aria-hidden="true"></i>
+                        <input id="loginUsername" autocomplete="username" placeholder="username">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="lock" aria-hidden="true"></i>
+                        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary full" type="submit" id="loginBtn">
+                    <span>Sign In to Portal</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </button>
+
+                <!-- Forgot Password Link (student-only) -->
+                <div id="forgotPasswordRow" class="forgot-password-row">
+                    <button type="button" class="btn-text-action" onclick="openForgotPassword()">
+                        <i data-lucide="key-round" aria-hidden="true"></i>
+                        Forgot Password?
+                    </button>
+                </div>
+
+                <div class="demo-badge">
+                    <i data-lucide="info" aria-hidden="true"></i>
+                    <span id="demoBadgeText">Warden: <strong>warden/warden123</strong> | Security: <strong>watchman/watchman123</strong></span>
+                </div>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="auth-form hidden" onsubmit="registerStudent(event)" aria-label="Student registration form">
+                <div class="form-header">
+                    <h2>Create Student Account</h2>
+                    <p>Register your credentials and face photo for gatepass access.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="user" aria-hidden="true"></i>
+                        <input id="regName" autocomplete="name" required placeholder="John Doe">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regStudentId">Student ID / PRN</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="id-card" aria-hidden="true"></i>
+                        <input id="regStudentId" autocomplete="off" required placeholder="CE2026001">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="regRoom">Room No.</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="door-closed" aria-hidden="true"></i>
+                            <input id="regRoom" required placeholder="204">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regBranch">Branch / Dept</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                            <input id="regBranch" required placeholder="Computer Eng.">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="regBlock">Block No.</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="building-2" aria-hidden="true"></i>
+                            <select id="regBlock" required>
+                                <option value="">Select Block</option>
+                                <option value="A">Block A</option>
+                                <option value="B">Block B</option>
+                                <option value="C">Block C</option>
+                                <option value="D">Block D</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regFloor">Floor No.</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="layers" aria-hidden="true"></i>
+                            <select id="regFloor" required>
+                                <option value="">Select Floor</option>
+                                <option value="Ground Floor">Ground Floor</option>
+                                <option value="1st Floor">1st Floor</option>
+                                <option value="2nd Floor">2nd Floor</option>
+                                <option value="3rd Floor">3rd Floor</option>
+                                <option value="4th Floor">4th Floor</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="regContact">Contact Number</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="phone" aria-hidden="true"></i>
+                            <input id="regContact" type="tel" autocomplete="tel" required placeholder="+91 9876543210">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email Address</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="mail" aria-hidden="true"></i>
+                            <input id="regEmail" type="email" autocomplete="email" required placeholder="student@dpcoe.edu.in">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="lock" aria-hidden="true"></i>
+                            <input id="regPassword" type="password" autocomplete="new-password" minlength="3" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                            <input id="regConfirmPassword" type="password" autocomplete="new-password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPhoto">Registration Photo <span class="muted">(clear front-facing photo)</span></label>
+                    <div class="file-upload-wrapper">
+                        <i data-lucide="camera" aria-hidden="true"></i>
+                        <input id="regPhoto" type="file" accept="image/webp,image/jpeg,image/png,image/*" required>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary full" type="submit" id="regBtn">
+                    <span>Complete Registration</span>
+                    <i data-lucide="user-check" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <!-- Contact Admin Link -->
+            <div class="auth-contact-link">
+                <button class="btn-text-action" onclick="openContactForm()">
+                    <i data-lucide="mail" aria-hidden="true"></i> Contact Administration
+                </button>
+            </div>
+
+            <div class="auth-legal-footer">
+                <nav class="auth-legal-links" aria-label="Legal links">
+                    <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+                    <span class="meta-dot" aria-hidden="true">•</span>
+                    <a href="/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a>
+                    <span class="meta-dot" aria-hidden="true">•</span>
+                </nav>
+                <div class="auth-legal-copy">
+                    Hostel Administration Office • Dhole Patil College of Engineering, Pune
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FORGOT PASSWORD MODAL ===== -->
+<div id="forgotPasswordModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Forgot Password">
+    <div class="modal-backdrop" onclick="closeForgotPassword()"></div>
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeForgotPassword()" aria-label="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <div class="modal-header">
+            <div class="fp-icon-wrap">
+                <i data-lucide="key-round" aria-hidden="true"></i>
+            </div>
+            <h3>Reset Your Password</h3>
+            <p class="muted">Enter your Student ID and registered email address to receive a reset code.</p>
+        </div>
+        <form id="forgotPasswordForm" onsubmit="submitForgotPassword(event)" class="auth-form" style="gap:14px;margin-top:18px;">
+            <div class="form-group">
+                <label for="fpStudentId">Student ID / PRN</label>
+                <div class="input-with-icon">
+                    <i data-lucide="id-card" aria-hidden="true"></i>
+                    <input id="fpStudentId" autocomplete="username" required placeholder="e.g. CE2026001">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="fpEmail">Registered Email Address</label>
+                <div class="input-with-icon">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    <input id="fpEmail" type="email" autocomplete="email" required placeholder="student@dpcoe.edu.in">
+                </div>
+            </div>
+            <button class="btn btn-primary full" type="submit" id="fpSubmitBtn">
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span>Send Reset Code</span>
+            </button>
+            <p class="fp-note">
+                <i data-lucide="shield" aria-hidden="true"></i>
+                Your identity will be verified before a reset code is issued.
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- ===== RESET PASSWORD MODAL ===== -->
+<div id="resetPasswordModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Set New Password">
+    <div class="modal-backdrop" onclick="closeResetPassword()"></div>
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeResetPassword()" aria-label="Close">
+            <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <div class="modal-header">
+            <div class="fp-icon-wrap success">
+                <i data-lucide="lock-open" aria-hidden="true"></i>
+            </div>
+            <h3>Set New Password</h3>
+            <p class="muted">Enter your reset code and choose a strong new password below.</p>
+        </div>
+
+        <!-- Token info box (shown when email is not configured) -->
+        <div id="resetTokenInfoBox" class="token-info-box hidden">
+            <div class="token-info-header">
+                <i data-lucide="info" aria-hidden="true"></i>
+                <strong>Email not configured — copy your reset code below</strong>
+            </div>
+            <div class="token-display-row">
+                <code id="resetTokenDisplay" class="token-code">—</code>
+                <button type="button" class="btn-copy" onclick="copyResetToken()" aria-label="Copy reset code">
+                    <i data-lucide="copy" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p class="token-info-sub">This code is valid for 30 minutes.</p>
+        </div>
+
+        <form id="resetPasswordForm" onsubmit="submitResetPassword(event)" class="auth-form" style="gap:14px;margin-top:14px;">
+            <div class="form-group">
+                <label for="rpToken">Reset Code</label>
+                <div class="input-with-icon">
+                    <i data-lucide="hash" aria-hidden="true"></i>
+                    <input id="rpToken" autocomplete="one-time-code" required placeholder="Paste your 8-character reset code">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="rpNewPassword">New Password</label>
+                <div class="input-with-icon">
+                    <i data-lucide="lock" aria-hidden="true"></i>
+                    <input id="rpNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Min. 6 characters">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="rpConfirmPassword">Confirm New Password</label>
+                <div class="input-with-icon">
+                    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                    <input id="rpConfirmPassword" type="password" autocomplete="new-password" required placeholder="Re-enter new password">
+                </div>
+            </div>
+            <div class="password-strength-bar">
+                <div id="pwStrengthFill" class="pw-strength-fill"></div>
+            </div>
+            <p id="pwStrengthLabel" class="pw-strength-label muted"></p>
+            <button class="btn btn-primary full" type="submit" id="rpSubmitBtn">
+                <i data-lucide="shield-check" aria-hidden="true"></i>
+                <span>Reset Password</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== CONTACT FORM MODAL ===== -->
+<div id="contactModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Contact Administration">
+    <div class="modal-backdrop" onclick="closeContactForm()"></div>
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeContactForm()" aria-label="Close contact form">
+            <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <div class="modal-header">
+            <h3>Contact Hostel Administration</h3>
+            <p class="muted">Send a message to the hostel office. We typically respond within 24 hours.</p>
+        </div>
+        <form id="contactForm" onsubmit="submitContactForm(event)" class="auth-form" style="gap:14px;margin-top:16px;">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="contactName">Your Name</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="user" aria-hidden="true"></i>
+                        <input id="contactName" required placeholder="John Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="contactEmail">Email Address</label>
+                    <div class="input-with-icon">
+                        <i data-lucide="mail" aria-hidden="true"></i>
+                        <input id="contactEmail" type="email" required placeholder="you@example.com">
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="contactSubject">Subject</label>
+                <div class="input-with-icon">
+                    <i data-lucide="file-text" aria-hidden="true"></i>
+                    <input id="contactSubject" placeholder="e.g. Gatepass issue, Room query...">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="4" required placeholder="Describe your query or concern in detail..."></textarea>
+            </div>
+            <button class="btn btn-primary full" type="submit" id="contactSubmitBtn">
+                <i data-lucide="send" aria-hidden="true"></i>
+                <span>Send Message</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== APPLICATION PAGE ===== -->
+<section id="appPage" class="app-page hidden" aria-label="Application">
+    <aside class="sidebar" aria-label="Navigation sidebar">
+        <div class="side-brand">
+            <div class="side-brand-icon" aria-hidden="true">
+                <img src="{{ url_for('static', filename='gate-icon.jpg') }}" alt="DPCOE Gate Icon" style="width:22px;height:22px;object-fit:contain;filter:invert(1);">
+            </div>
+            <div class="side-brand-text">
+                <span class="brand-title">DPCOE</span>
+                <span class="brand-subtitle">Gatepass System</span>
+            </div>
+        </div>
+
+        <!-- Student Navigation -->
+        <nav id="studentNav" class="nav-group" aria-label="Student navigation">
+            <button class="nav-item active" onclick="showSection('studentDashboard')" aria-label="Dashboard">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i> <span>Dashboard</span>
+            </button>
+            <button class="nav-item" onclick="showSection('applySection')" aria-label="Apply for Gatepass">
+                <i data-lucide="file-plus-2" aria-hidden="true"></i> <span>Apply Gatepass</span>
+            </button>
+            <button class="nav-item" onclick="showSection('myGatepassesSection')" aria-label="My Gatepasses">
+                <i data-lucide="ticket" aria-hidden="true"></i> <span>My Gatepasses</span>
+            </button>
+            <button class="nav-item" onclick="showSection('movementSection')" aria-label="Entry/Exit Tracking">
+                <i data-lucide="arrow-left-right" aria-hidden="true"></i> <span>Entry / Exit</span>
+            </button>
+            <button class="nav-item" onclick="showSection('profileSection')" aria-label="My Profile">
+                <i data-lucide="user" aria-hidden="true"></i> <span>My Profile</span>
+            </button>
+            <div class="nav-divider" role="separator"></div>
+            <button class="nav-item" onclick="showSection('complaintsSection')" aria-label="Hostel Complaints">
+                <i data-lucide="message-square-warning" aria-hidden="true"></i> <span>My Complaints</span>
+            </button>
+            <div class="nav-divider" role="separator"></div>
+            <button class="nav-item danger-nav" onclick="sendEmergency()" aria-label="Emergency SOS">
+                <i data-lucide="alert-triangle" aria-hidden="true"></i> <span>EMERGENCY SOS</span>
+            </button>
+        </nav>
+
+        <!-- Warden Navigation -->
+        <nav id="wardenNav" class="nav-group hidden" aria-label="Warden navigation">
+            <button class="nav-item active" onclick="showSection('wardenDashboard')">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i> <span>Dashboard</span>
+            </button>
+            <button class="nav-item" onclick="showSection('studentsSection')">
+                <i data-lucide="users" aria-hidden="true"></i> <span>Students Directory</span>
+            </button>
+            <button class="nav-item" onclick="showSection('requestsSection')">
+                <i data-lucide="clipboard-list" aria-hidden="true"></i> <span>Gatepass Requests</span>
+            </button>
+            <button class="nav-item" onclick="showSection('historySection')">
+                <i data-lucide="history" aria-hidden="true"></i> <span>Pass History</span>
+            </button>
+            <button class="nav-item" onclick="showSection('movementWardenSection')">
+                <i data-lucide="arrow-left-right" aria-hidden="true"></i> <span>Entry / Exit Logs</span>
+            </button>
+            <button class="nav-item" onclick="showSection('emergencySection')">
+                <i data-lucide="siren" aria-hidden="true"></i> <span>Emergency Alerts</span>
+            </button>
+            <div class="nav-divider" role="separator"></div>
+            <button class="nav-item" onclick="showSection('wardenComplaintsSection')">
+                <i data-lucide="message-square-warning" aria-hidden="true"></i> <span>Complaints</span>
+                <span id="wardenComplaintsBadge" class="nav-badge warning hidden" aria-label="Pending complaints">0</span>
+            </button>
+        </nav>
+
+        <!-- Watchman Navigation -->
+        <nav id="watchmanNav" class="nav-group hidden" aria-label="Security guard navigation">
+            <button class="nav-item active" onclick="showSection('watchmanDashboard')">
+                <i data-lucide="shield-check" aria-hidden="true"></i> <span>Security Console</span>
+            </button>
+            <button class="nav-item" onclick="showSection('watchmanScannerSection')">
+                <i data-lucide="qr-code" aria-hidden="true"></i> <span>QR Gate Scanner</span>
+            </button>
+            <button class="nav-item" onclick="showSection('watchmanEmergencySection')">
+                <i data-lucide="siren" aria-hidden="true"></i> <span>Emergency SOS</span>
+                <span id="watchmanEmergencyBadge" class="nav-badge danger hidden" aria-label="Active emergency alerts">0</span>
+            </button>
+            <button class="nav-item" onclick="showSection('watchmanMovementSection')">
+                <i data-lucide="arrow-left-right" aria-hidden="true"></i> <span>Gate Movement Log</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-legal-links">
+                <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
+                <span class="meta-dot" aria-hidden="true">•</span>
+                <a href="/terms" target="_blank" rel="noopener">Terms</a>
+            </div>
+            <button class="logout" onclick="logout()" aria-label="Sign out">
+                <i data-lucide="log-out" aria-hidden="true"></i> <span>Sign Out</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main" id="mainContent">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <!-- Breadcrumb Navigation -->
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <ol class="breadcrumb-list" id="breadcrumbList">
+                        <li class="breadcrumb-item"><a href="/" onclick="return false">DPCOE Portal</a></li>
+                        <li class="breadcrumb-item breadcrumb-current" id="breadcrumbCurrent" aria-current="page">Dashboard</li>
+                    </ol>
+                </nav>
+                <h2 id="pageTitle">Dashboard</h2>
+                <p id="welcomeText" class="welcome-text">Welcome back</p>
+            </div>
+            <div class="topbar-right">
+                <div class="system-status-indicator">
+                    <span class="status-dot green" aria-hidden="true"></span>
+                    <span>System Active</span>
+                </div>
+                <div class="role-pill" id="rolePill" aria-label="Current role">STUDENT</div>
+            </div>
+        </header>
+
+        <!-- ===== STUDENT DASHBOARD ===== -->
+        <section id="studentDashboard" class="section" aria-labelledby="pageTitle">
+            <div class="cards" id="studentStatsCards">
+                <div class="stat-card">
+                    <div class="stat-icon info"><i data-lucide="file-text" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Total Requests</span><b id="sTotal">0</b></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning"><i data-lucide="clock" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Pending Approval</span><b id="sPending">0</b></div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon success"><i data-lucide="check-circle-2" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Approved Passes</span><b id="sApproved">0</b></div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon danger"><i data-lucide="x-circle" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Rejected Passes</span><b id="sRejected">0</b></div>
+                </div>
+            </div>
+
+            <div class="panel feature-banner">
+                <div class="banner-content">
+                    <div class="banner-badge">
+                        <i data-lucide="shield-alert" aria-hidden="true"></i> Campus Security Guidelines
+                    </div>
+                    <h3>Hostel Leave Instructions &amp; Curfew Notice</h3>
+                    <p>All hostel departures require a pre-approved gatepass. Submit applications at least 4 hours before departure for warden review. Approved passes must be scanned via QR code and verified via biometric camera at Security Posts 1 or 2 before the 09:30 PM curfew.</p>
+                    <div class="banner-actions">
+                        <button class="btn btn-primary" onclick="showSection('applySection')" aria-label="Apply for Gatepass">
+                            <i data-lucide="plus" aria-hidden="true"></i> Apply for Gatepass
+                        </button>
+                        <button class="btn btn-secondary" onclick="showSection('myGatepassesSection')" aria-label="View My Gatepasses">
+                            <i data-lucide="ticket" aria-hidden="true"></i> View Active Passes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== APPLY GATEPASS ===== -->
+        <section id="applySection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Apply for Hostel Gatepass</h3>
+                        <p class="muted">Fill out the request details below. Warden approval is required prior to exit.</p>
+                    </div>
+                </div>
+
+                <!-- Student Identity Card in Apply Form -->
+                <div class="student-identity-card" id="applyStudentCard">
+                    <div class="identity-photo-wrap">
+                        <img id="applyStudentPhoto" src="" alt="Student registered photo" class="identity-photo" loading="lazy">
+                        <div class="identity-verified-dot" aria-label="Verified"><i data-lucide="check" aria-hidden="true"></i></div>
+                    </div>
+                    <div class="identity-info">
+                        <span class="identity-label">Applying As</span>
+                        <strong id="applyStudentName" class="identity-name">—</strong>
+                        <div class="identity-meta">
+                            <span id="applyStudentId" class="identity-tag"></span>
+                            <span id="applyStudentBranchTag" class="identity-tag"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="applyGatepass(event)" class="form-container" aria-label="Gatepass application form">
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="gpName">Student Name</label>
+                            <input id="gpName" readonly class="input-readonly" aria-readonly="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="gpStudentId">Student ID</label>
+                            <input id="gpStudentId" readonly class="input-readonly" aria-readonly="true">
+                        </div>
+                        <div class="form-group">
+                            <label for="gpBranch">Branch / Department</label>
+                            <input id="gpBranch" readonly class="input-readonly" aria-readonly="true">
+                        </div>
+                    </div>
+
+                    <!-- Hostel Details Row -->
+                    <div class="hostel-details-row">
+                        <div class="hostel-detail-badge" id="hostelRoomBadge">
+                            <i data-lucide="door-closed" aria-hidden="true"></i>
+                            <div>
+                                <span class="hostel-detail-label">Room</span>
+                                <strong id="gpRoom">—</strong>
+                            </div>
+                        </div>
+                        <div class="hostel-detail-badge" id="hostelBlockBadge">
+                            <i data-lucide="building-2" aria-hidden="true"></i>
+                            <div>
+                                <span class="hostel-detail-label">Block</span>
+                                <strong id="gpBlock">—</strong>
+                            </div>
+                        </div>
+                        <div class="hostel-detail-badge" id="hostelFloorBadge">
+                            <i data-lucide="layers" aria-hidden="true"></i>
+                            <div>
+                                <span class="hostel-detail-label">Floor</span>
+                                <strong id="gpFloor">—</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gpPurpose">Purpose of Leaving Hostel</label>
+                        <textarea id="gpPurpose" required placeholder="State detailed reason for leave (e.g. Home visit, Medical appointment, Educational work)..."></textarea>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="gpDate">Leave Date</label>
+                            <input id="gpDate" type="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gpTime">Leave Time</label>
+                            <input id="gpTime" type="time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gpDays">Number of Days</label>
+                            <input id="gpDays" type="number" min="1" max="30" required placeholder="1">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit" id="applyBtn">
+                            <i data-lucide="send" aria-hidden="true"></i> Submit Gatepass Request
+                        </button>
+                        <button class="btn btn-secondary" type="button" onclick="showSection('myGatepassesSection')">
+                            <i data-lucide="ticket" aria-hidden="true"></i> View My Gatepasses
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== MY GATEPASSES ===== -->
+        <section id="myGatepassesSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>My Gatepasses</h3>
+                        <p class="muted">View status of all your gatepass requests and present QR codes to security.</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="showSection('applySection')" aria-label="Apply for new gatepass">
+                        <i data-lucide="plus" aria-hidden="true"></i> New Request
+                    </button>
+                </div>
+                <div id="myGatepasses" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== MOVEMENT SECTION ===== -->
+        <section id="movementSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Entry / Exit Movement Tracking</h3>
+                        <p class="muted">Select an approved gatepass below to record exit from or entry to the hostel campus.</p>
+                    </div>
+                </div>
+
+                <div class="movement-control-box">
+                    <div class="form-group">
+                        <label for="movementGatepass">Select Approved Gatepass</label>
+                        <select id="movementGatepass" class="select-lg" aria-label="Select an approved gatepass"></select>
+                    </div>
+
+                    <div class="movement-buttons">
+                        <button class="btn btn-danger-action" onclick="recordMovement('EXIT')" aria-label="Record Exit from hostel">
+                            <i data-lucide="log-out" aria-hidden="true"></i> Record EXIT
+                        </button>
+                        <button class="btn btn-success-action" onclick="recordMovement('ENTRY')" aria-label="Record Entry to hostel">
+                            <i data-lucide="log-in" aria-hidden="true"></i> Record ENTRY
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sub-panel-title">
+                    <h4>Recent Movement Logs</h4>
+                    <a class="btn-text-action" onclick="showSection('myGatepassesSection')">
+                        <i data-lucide="ticket" aria-hidden="true"></i> View All Passes
+                    </a>
+                </div>
+                <div id="studentMovements" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== PROFILE SECTION ===== -->
+        <section id="profileSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel profile-panel">
+                <div class="profile-header">
+                    <div class="profile-avatar-container">
+                        <img id="profilePhoto" src="" alt="Student registered photo" class="profile-photo" loading="lazy">
+                        <div class="avatar-badge" aria-label="Verified">
+                            <i data-lucide="check" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    <div class="profile-main-info">
+                        <h3 id="profileName">Student Name</h3>
+                        <div class="profile-id-tag">
+                            <i data-lucide="id-card" aria-hidden="true"></i> <span id="profileId">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-details-grid">
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="door-closed" aria-hidden="true"></i> Room Number</span>
+                        <strong id="profileRoom" class="item-value">--</strong>
+                    </div>
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="building-2" aria-hidden="true"></i> Block</span>
+                        <strong id="profileBlock" class="item-value">--</strong>
+                    </div>
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="layers" aria-hidden="true"></i> Floor</span>
+                        <strong id="profileFloor" class="item-value">--</strong>
+                    </div>
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="graduation-cap" aria-hidden="true"></i> Branch</span>
+                        <strong id="profileBranch" class="item-value">--</strong>
+                    </div>
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="phone" aria-hidden="true"></i> Contact</span>
+                        <strong id="profileContact" class="item-value">--</strong>
+                    </div>
+                    <div class="profile-item">
+                        <span class="item-label"><i data-lucide="mail" aria-hidden="true"></i> Email</span>
+                        <strong id="profileEmail" class="item-value">--</strong>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button class="btn btn-primary" onclick="showSection('applySection')">
+                        <i data-lucide="file-plus-2" aria-hidden="true"></i> Apply for Gatepass
+                    </button>
+                    <button class="btn btn-secondary" onclick="showSection('myGatepassesSection')">
+                        <i data-lucide="ticket" aria-hidden="true"></i> View My Passes
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN DASHBOARD ===== -->
+        <section id="wardenDashboard" class="section hidden" aria-labelledby="pageTitle">
+            <div class="cards">
+                <div class="stat-card">
+                    <div class="stat-icon info"><i data-lucide="users" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Students</span><b id="wStudents">0</b></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon primary"><i data-lucide="ticket" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Total Passes</span><b id="wTotal">0</b></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning"><i data-lucide="clock" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Pending</span><b id="wPending">0</b></div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon success"><i data-lucide="check-circle-2" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Approved</span><b id="wApproved">0</b></div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-icon danger"><i data-lucide="x-circle" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Rejected</span><b id="wRejected">0</b></div>
+                </div>
+                <div class="stat-card emergency">
+                    <div class="stat-icon emergency"><i data-lucide="alert-triangle" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Emergencies</span><b id="wEmergencies">0</b></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Warden Control Center</h3>
+                        <p class="muted">Review pending gatepass applications, verify student movements, and monitor emergency alerts in real-time.</p>
+                    </div>
+                </div>
+                <div class="quick-actions-grid">
+                    <button class="quick-action-card" onclick="showSection('requestsSection')">
+                        <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                        <span>Review Pending Gatepasses</span>
+                    </button>
+                    <button class="quick-action-card" onclick="showSection('movementWardenSection')">
+                        <i data-lucide="arrow-left-right" aria-hidden="true"></i>
+                        <span>Inspect Movement Logs</span>
+                    </button>
+                    <button class="quick-action-card" onclick="showSection('emergencySection')">
+                        <i data-lucide="siren" aria-hidden="true"></i>
+                        <span>Emergency Monitoring</span>
+                    </button>
+                    <button class="quick-action-card" onclick="showSection('studentsSection')">
+                        <i data-lucide="users" aria-hidden="true"></i>
+                        <span>Student Directory</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN STUDENTS ===== -->
+        <section id="studentsSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Registered Hostel Students</h3>
+                        <p class="muted">Directory of all hostel residents registered on the gatepass portal.</p>
+                    </div>
+                    <div class="search-wrapper">
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input id="studentSearch" oninput="filterStudents()" placeholder="Search student name, ID or room..." aria-label="Search students">
+                    </div>
+                </div>
+                <div id="studentsTable" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN REQUESTS ===== -->
+        <section id="requestsSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Pending Gatepass Requests</h3>
+                        <p class="muted">Review requests submitted by students and grant approval or rejection.</p>
+                    </div>
+                </div>
+                <div id="requestsTable" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN HISTORY ===== -->
+        <section id="historySection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Gatepass Audit History</h3>
+                        <p class="muted">Complete record of approved and rejected gatepasses.</p>
+                    </div>
+                </div>
+                <div id="historyTable" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN MOVEMENTS ===== -->
+        <section id="movementWardenSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Entry / Exit Tracking Logs</h3>
+                        <p class="muted">Real-time gate movement log with facial verification status and location map links.</p>
+                    </div>
+                </div>
+                <div id="wardenMovements" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WARDEN EMERGENCY ===== -->
+        <section id="emergencySection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3><i data-lucide="shield-alert" aria-hidden="true"></i> Emergency Alerts</h3>
+                        <p class="muted">Immediate assistance notifications sent by hostel residents.</p>
+                    </div>
+                </div>
+                <div id="emergencyTable" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WATCHMAN DASHBOARD ===== -->
+        <section id="watchmanDashboard" class="section hidden" aria-labelledby="pageTitle">
+            <div id="watchmanEmergencyBanner" class="emergency-alert-banner hidden" role="alert">
+                <div class="emergency-banner-icon"><i data-lucide="alert-octagon" aria-hidden="true"></i></div>
+                <div class="emergency-banner-text">
+                    <h4>CRITICAL: STUDENT EMERGENCY DISTRESS SIGNAL</h4>
+                    <p id="watchmanEmergencyBannerText">One or more hostel residents have triggered an emergency distress alert.</p>
+                </div>
+                <button class="btn btn-emergency-cta" onclick="showSection('watchmanEmergencySection')">
+                    <i data-lucide="siren" aria-hidden="true"></i> View Emergency Hub
+                </button>
+            </div>
+
+            <div class="cards">
+                <div class="stat-card emergency" id="cardActiveEmergencies" onclick="showSection('watchmanEmergencySection')" role="button" tabindex="0" aria-label="View active emergencies">
+                    <div class="stat-icon emergency"><i data-lucide="siren" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Active Emergencies</span><b id="wmEmergencies">0</b></div>
+                </div>
+                <div class="stat-card primary">
+                    <div class="stat-icon primary"><i data-lucide="arrow-left-right" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Today's Total Movements</span><b id="wmTodayMovements">0</b></div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon warning"><i data-lucide="log-out" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Left Hostel Today</span><b id="wmLeftToday">0</b></div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon success"><i data-lucide="check-circle-2" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Reached Hostel Today</span><b id="wmReachedToday">0</b></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Main Security Post — Gate Clearance &amp; Verification</h3>
+                        <p class="muted">Scan student QR code or enter Gatepass ID / Student PRN to verify leave or return.</p>
+                    </div>
+                    <div class="header-action-group">
+                        <button class="btn btn-primary" onclick="showSection('watchmanScannerSection')">
+                            <i data-lucide="qr-code" aria-hidden="true"></i> Launch Live Camera Scanner
+                        </button>
+                    </div>
+                </div>
+
+                <div class="watchman-quick-bar">
+                    <div class="input-with-icon full-flex">
+                        <i data-lucide="search" aria-hidden="true"></i>
+                        <input id="dashboardPassInput" placeholder="Enter Gatepass ID (e.g. GP-652014F393) or Student ID (e.g. CE2026099)..." onkeydown="if(event.key==='Enter') quickVerifyPass()" aria-label="Search gatepass or student ID">
+                    </div>
+                    <button class="btn btn-primary" onclick="quickVerifyPass()">
+                        <i data-lucide="search" aria-hidden="true"></i> <span>Verify Pass</span>
+                    </button>
+                </div>
+
+                <div id="dashboardVerificationBox" class="quick-verification-box hidden" aria-live="polite"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Recent Gate Movements (Live Feed)</h3>
+                        <p class="muted">Real-time log of student departures and arrivals recorded by campus security.</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="loadWatchmanDashboardLogs()" aria-label="Refresh movement logs">
+                        <i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh
+                    </button>
+                </div>
+                <div id="dashboardRecentMovements" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WATCHMAN SCANNER ===== -->
+        <section id="watchmanScannerSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="scanner-grid">
+                <div class="panel scanner-controls-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3><i data-lucide="scan" aria-hidden="true"></i> Live QR Code Camera Scanner</h3>
+                            <p class="muted">Scan the student's gatepass QR code presented on their mobile phone.</p>
+                        </div>
+                    </div>
+
+                    <div class="scanner-container">
+                        <div id="qrReader" class="qr-camera-feed" aria-label="QR code scanner"></div>
+                        <div id="scannerInstructions" class="scanner-instructions">
+                            <i data-lucide="camera" class="scanner-icon" aria-hidden="true"></i>
+                            <p>Camera is currently standby. Click below to activate scanner.</p>
+                        </div>
+                    </div>
+
+                    <div class="scanner-action-buttons">
+                        <button id="btnStartScan" class="btn btn-primary" onclick="startScanner()">
+                            <i data-lucide="camera" aria-hidden="true"></i> Start Camera Scanner
+                        </button>
+                        <button id="btnStopScan" class="btn btn-secondary hidden" onclick="stopScanner()">
+                            <i data-lucide="camera-off" aria-hidden="true"></i> Stop Camera
+                        </button>
+                    </div>
+
+                    <div class="divider-text"><span>OR SEARCH MANUALLY</span></div>
+
+                    <div class="manual-input-group">
+                        <div class="input-with-icon">
+                            <i data-lucide="id-card" aria-hidden="true"></i>
+                            <input id="manualPassInput" placeholder="Type Gatepass ID or Student PRN..." onkeydown="if(event.key==='Enter') manualVerifyPass()" aria-label="Enter gatepass ID or student PRN">
+                        </div>
+                        <button class="btn btn-secondary" onclick="manualVerifyPass()">
+                            <i data-lucide="search" aria-hidden="true"></i> Verify
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel pass-action-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Student Pass &amp; Gate Movement</h3>
+                            <p class="muted">Record left or reached hostel remark along with exact time.</p>
+                        </div>
+                        <span id="verificationStatusBadge" class="badge-status-pill hidden"></span>
+                    </div>
+
+                    <div id="scannerPassEmpty" class="empty-state-box">
+                        <div class="empty-icon-circle"><i data-lucide="qr-code" aria-hidden="true"></i></div>
+                        <h4>No Pass Scanned Yet</h4>
+                        <p class="muted">Scan a student's gatepass QR code or enter their ID above to verify details and record movement.</p>
+                    </div>
+
+                    <div id="scannerPassContent" class="scanner-pass-content hidden">
+                        <div class="student-gate-card">
+                            <div class="student-avatar-box">
+                                <img id="scanStudentPhoto" src="" alt="Student photo" class="student-gate-photo" loading="lazy" onerror="this.src='/static/favicon.svg'">
+                            </div>
+                            <div class="student-gate-details">
+                                <div class="student-gate-header">
+                                    <h4 id="scanStudentName">Student Name</h4>
+                                    <span id="scanPassIdBadge" class="pass-id-tag">GP-XXXXXXXXXX</span>
+                                </div>
+                                <div class="student-meta-grid">
+                                    <div><span class="muted">ID / PRN:</span> <strong id="scanStudentId">--</strong></div>
+                                    <div><span class="muted">Room:</span> <strong id="scanStudentRoom">--</strong></div>
+                                    <div><span class="muted">Branch:</span> <strong id="scanStudentBranch">--</strong></div>
+                                    <div>
+                                        <span class="muted">Phone:</span>
+                                        <a id="scanStudentContactLink" href="#" class="phone-link">
+                                            <i data-lucide="phone" aria-hidden="true"></i> <span id="scanStudentContact">--</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pass-meta-box">
+                            <div class="meta-item">
+                                <span class="muted">Leave Purpose:</span>
+                                <strong id="scanPassPurpose">--</strong>
+                            </div>
+                            <div class="meta-row">
+                                <div class="meta-item">
+                                    <span class="muted">Leave Schedule:</span>
+                                    <span id="scanPassLeaveTime">--</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="muted">Expected Return:</span>
+                                    <span id="scanPassReturnDate">--</span>
+                                </div>
+                                <div class="meta-item">
+                                    <span class="muted">Current Campus State:</span>
+                                    <span id="scanCurrentStateBadge" class="state-pill">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="movement-action-form">
+                            <h4>Record Movement &amp; Security Remark</h4>
+                            <div class="form-group">
+                                <label>Select Movement Action</label>
+                                <div class="movement-type-toggle" role="group" aria-label="Movement type">
+                                    <button type="button" id="btnTypeLeft" class="toggle-btn active" onclick="selectMovementType('LEFT_HOSTEL')">
+                                        <i data-lucide="log-out" aria-hidden="true"></i>
+                                        <span>Left Hostel (Exit)</span>
+                                    </button>
+                                    <button type="button" id="btnTypeReached" class="toggle-btn" onclick="selectMovementType('REACHED_HOSTEL')">
+                                        <i data-lucide="log-in" aria-hidden="true"></i>
+                                        <span>Reached Hostel (Entry)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Quick Remark Presets</label>
+                                <div class="remark-chips" role="group" aria-label="Quick remark presets">
+                                    <button type="button" class="chip" onclick="setQuickRemark('Luggage verified, left campus safely')">Luggage verified, left campus</button>
+                                    <button type="button" class="chip" onclick="setQuickRemark('Leaving for home / weekend visit')">Weekend home visit</button>
+                                    <button type="button" class="chip" onclick="setQuickRemark('Departed for medical appointment')">Medical appointment</button>
+                                    <button type="button" class="chip" onclick="setQuickRemark('Reached hostel safely before curfew')">Returned safely on time</button>
+                                    <button type="button" class="chip" onclick="setQuickRemark('Late arrival recorded, warden notified')">Late arrival noted</button>
+                                    <button type="button" class="chip" onclick="setQuickRemark('Accompanied by parent / guardian')">Accompanied by guardian</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="watchmanRemarkInput">Security Remark / Notes</label>
+                                <textarea id="watchmanRemarkInput" rows="2" placeholder="State security remark...">Luggage verified, left campus safely</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="time-header-row">
+                                    <label for="watchmanTimeInput">Movement Timestamp</label>
+                                    <button type="button" class="btn-text-action" onclick="useCurrentTime()">
+                                        <i data-lucide="clock" aria-hidden="true"></i> Set to Current Time
+                                    </button>
+                                </div>
+                                <div class="input-with-icon">
+                                    <i data-lucide="calendar-clock" aria-hidden="true"></i>
+                                    <input id="watchmanTimeInput" placeholder="YYYY-MM-DD HH:MM:SS">
+                                </div>
+                            </div>
+
+                            <button id="btnSubmitMovement" class="btn btn-primary full btn-record" onclick="submitWatchmanMovement()">
+                                <i data-lucide="shield-check" aria-hidden="true"></i>
+                                <span>Record Movement &amp; Save Remark</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== WATCHMAN EMERGENCY ===== -->
+        <section id="watchmanEmergencySection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3><i data-lucide="siren" style="color:var(--danger)" aria-hidden="true"></i> Campus Emergency SOS Hub</h3>
+                        <p class="muted">Live distress notifications triggered by students with exact GPS location and contact phone number.</p>
+                    </div>
+                    <div class="header-action-group">
+                        <span id="emergencyActiveCounter" class="emergency-counter-pill" aria-live="polite">0 Active Alerts</span>
+                        <button class="btn btn-secondary btn-sm" onclick="loadWatchmanEmergencies()" aria-label="Refresh emergency alerts">
+                            <i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh Alerts
+                        </button>
+                    </div>
+                </div>
+                <div id="watchmanEmergencyList" class="emergency-cards-grid" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- ===== WATCHMAN MOVEMENTS ===== -->
+        <section id="watchmanMovementSection" class="section hidden" aria-labelledby="pageTitle">
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Gate Movement &amp; Curfew Audit Register</h3>
+                        <p class="muted">Comprehensive record of all left the hostel and reached hostel movements with remarks and exact times.</p>
+                    </div>
+                    <div class="search-and-filter">
+                        <select id="movementFilterType" onchange="filterWatchmanMovements()" class="select-filter" aria-label="Filter movements">
+                            <option value="ALL">All Movements</option>
+                            <option value="LEFT_HOSTEL">Left Hostel (Exits)</option>
+                            <option value="REACHED_HOSTEL">Reached Hostel (Entries)</option>
+                        </select>
+                        <div class="search-wrapper">
+                            <i data-lucide="search" aria-hidden="true"></i>
+                            <input id="watchmanMovementSearch" oninput="filterWatchmanMovements()" placeholder="Search student name, roll number, or remark..." aria-label="Search movements">
+                        </div>
+                    </div>
+                </div>
+                <div id="watchmanMovementTable" class="table-responsive" aria-live="polite"></div>
+            </div>
+        </section>
+    </main>
+</section>
+
+<!-- ===== PHOTO VERIFICATION MODAL ===== -->
+<div id="photoModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Photo Verification">
+    <div class="modal-backdrop" onclick="closeModal()"></div>
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal()" aria-label="Close photo verification">
+            <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <div class="modal-header">
+            <h3>Photo Verification</h3>
+            <p class="muted">Align your face in front of the camera before recording entry or exit.</p>
+        </div>
+        <div class="camera-viewport">
+            <video id="camera" autoplay playsinline aria-label="Camera feed"></video>
+            <canvas id="cameraCanvas" class="hidden"></canvas>
+            <div class="camera-overlay-frame" aria-hidden="true"></div>
+        </div>
+        <button class="btn btn-primary full" onclick="captureAndVerify()">
+            <i data-lucide="camera" aria-hidden="true"></i> Capture &amp; Verify
+        </button>
+        <p id="cameraStatus" class="camera-status-text" aria-live="polite"></p>
+    </div>
+</div>
+
+<!-- ===== STUDENT COMPLAINTS SECTION (injected into appPage > main) ===== -->
+<script>
+/* Inject student complaints section into the existing #mainContent */
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ---- STUDENT COMPLAINTS PANEL ---- */
+    const studentComplaintsHTML = `
+    <section id="complaintsSection" class="section hidden" aria-labelledby="pageTitle">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>My Hostel Complaints</h3>
+                    <p class="muted">View your submitted complaints and their resolution status.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="showSection('newComplaintSection')">
+                    <i data-lucide="plus" aria-hidden="true"></i> New Complaint
+                </button>
+            </div>
+            <!-- Stats row -->
+            <div class="cards" id="complaintStatsCards" style="margin-bottom:16px;">
+                <div class="stat-card"><div class="stat-icon info"><i data-lucide="clipboard-list"></i></div><div class="stat-info"><span>Total</span><b id="cTotal">0</b></div></div>
+                <div class="stat-card"><div class="stat-icon warning"><i data-lucide="clock"></i></div><div class="stat-info"><span>Pending</span><b id="cPending">0</b></div></div>
+                <div class="stat-card"><div class="stat-icon info"><i data-lucide="wrench"></i></div><div class="stat-info"><span>In Progress</span><b id="cInProgress">0</b></div></div>
+                <div class="stat-card success"><div class="stat-icon success"><i data-lucide="check-circle-2"></i></div><div class="stat-info"><span>Resolved</span><b id="cResolved">0</b></div></div>
+            </div>
+            <div id="studentComplaintsList"></div>
+        </div>
+    </section>
+
+    <section id="newComplaintSection" class="section hidden" aria-labelledby="pageTitle">
+        <div class="panel" style="max-width:720px;">
+            <div class="panel-header">
+                <div>
+                    <h3>Submit a Complaint</h3>
+                    <p class="muted">Our AI will auto-categorize and prioritize your complaint.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="showSection('complaintsSection')">
+                    <i data-lucide="arrow-left"></i> Back
+                </button>
+            </div>
+            <form id="complaintSubmitForm" onsubmit="submitComplaint(event)" class="form-container" style="gap:14px;">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="cTitle">Complaint Title</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="file-text" aria-hidden="true"></i>
+                            <input id="cTitle" required placeholder="e.g. Bathroom tap is leaking">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cRoom">Room Number</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="door-closed" aria-hidden="true"></i>
+                            <input id="cRoom" required placeholder="e.g. A-204">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cDescription">Description</label>
+                    <textarea id="cDescription" rows="5" required placeholder="Describe the problem in detail…" style="resize:vertical;"></textarea>
+                </div>
+                <div class="ai-detect-banner">
+                    <i data-lucide="bot" aria-hidden="true"></i>
+                    <span><strong>AI Detection</strong> — After submitting, AI will automatically detect the category and priority.</span>
+                </div>
+                <button class="btn btn-primary full" type="submit" id="cSubmitBtn">
+                    <i data-lucide="send" aria-hidden="true"></i>
+                    <span>Submit Complaint</span>
+                </button>
+            </form>
+        </div>
+    </section>`;
+
+    /* ---- WARDEN COMPLAINTS PANEL ---- */
+    const wardenComplaintsHTML = `
+    <section id="wardenComplaintsSection" class="section hidden" aria-labelledby="pageTitle">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Hostel Complaints</h3>
+                    <p class="muted">Review and update student complaint statuses.</p>
+                </div>
+            </div>
+            <!-- Filter bar -->
+            <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+                <input type="text" id="wardenCSearch" placeholder="Search complaints…"
+                    style="flex:1;min-width:180px;padding:9px 13px;border:1px solid var(--surface-border-strong,#cbd5e1);border-radius:var(--radius-md,6px);background:#fff;outline:none;"
+                    oninput="renderWardenComplaints()">
+                <select id="wardenCStatus" onchange="renderWardenComplaints()"
+                    style="padding:9px 13px;border:1px solid var(--surface-border-strong,#cbd5e1);border-radius:var(--radius-md,6px);background:#fff;outline:none;">
+                    <option value="All">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+            </div>
+            <div id="wardenComplaintsList"></div>
+        </div>
+    </section>`;
+
+    const main = document.getElementById('mainContent');
+    if (main) {
+        main.insertAdjacentHTML('beforeend', studentComplaintsHTML + wardenComplaintsHTML);
+        if (window.lucide) window.lucide.createIcons();
+    }
+});
+</script>
+
+<!-- AI-detect banner style (inline, tiny) -->
+<style>
+.ai-detect-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--info-bg, #eff6ff);
+    border: 1px solid var(--info-border, #bfdbfe);
+    border-radius: var(--radius-lg, 8px);
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--info-text, #1e40af);
+}
+.ai-detect-banner svg { width:18px; height:18px; flex-shrink:0; }
+.complaint-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:6px; }
+.complaint-row-title { font-weight:700; font-size:0.95rem; }
+.complaint-row-meta  { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.complaint-row-desc  { font-size:0.875rem; color:var(--text-secondary,#334155); margin:6px 0; line-height:1.6; }
+.complaint-item {
+    background: var(--surface,#fff);
+    border: 1px solid var(--surface-border,#e2e8f0);
+    border-radius: var(--radius-lg,8px);
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    transition: box-shadow .15s;
+}
+.complaint-item:hover { box-shadow: 0 4px 12px rgba(15,23,42,.07); }
+.complaint-status-select {
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--surface-border,#e2e8f0);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:0.85rem;
+}
+.complaint-status-select select {
+    padding:7px 10px;
+    border:1px solid var(--surface-border-strong,#cbd5e1);
+    border-radius:var(--radius-sm,4px);
+    background:#fff;
+    font-size:0.85rem;
+    cursor:pointer;
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

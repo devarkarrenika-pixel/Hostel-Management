@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPCOE Hostel Complaint System — HostelCare</title>
+    <meta name="description" content="AI-Based Hostel Complaint Management System for Dhole Patil College of Engineering, Pune.">
+    <meta name="theme-color" content="#1e3a8a">
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= TOAST ================= -->
+<div id="toast"></div>
+
+
+<!-- ================= LOGIN PAGE ================= -->
+<section id="loginPage" class="login-page">
+
+    <div class="login-wrapper">
+
+        <!-- Left branding panel -->
+        <div class="login-brand">
+            <div class="brand-logo">
+                <span class="brand-icon">🏠</span>
+                <div>
+                    <div class="brand-title">DPCOE HostelCare</div>
+                    <div class="brand-sub">AI Complaint Management System</div>
+                </div>
+            </div>
+            <h2 class="brand-headline">Smarter Hostel<br>Management</h2>
+            <p class="brand-desc">
+                Raise, track and resolve hostel complaints with AI-powered categorization
+                and priority detection — all in one place.
+            </p>
+            <div class="brand-features">
+                <div class="brand-feature"><span>✓</span> AI auto-categorization</div>
+                <div class="brand-feature"><span>✓</span> Real-time status tracking</div>
+                <div class="brand-feature"><span>✓</span> Admin resolution dashboard</div>
+            </div>
+            <div class="brand-footer">Dhole Patil College of Engineering, Pune</div>
+        </div>
+
+        <!-- Right login card -->
+        <div class="login-card">
+
+            <div class="login-header">
+                <h1>Sign In</h1>
+                <p class="muted">Access the DPCOE HostelCare portal</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="student@dpcoe.ac.in" required autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginRole">Login As</label>
+                    <select id="loginRole">
+                        <option value="student">Student</option>
+                        <option value="admin">Hostel Admin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary btn-full">
+                    Sign In →
+                </button>
+
+            </form>
+
+            <div class="demo-info">
+                <strong>Demo Credentials</strong>
+                <p>Student: any email + password (auto-registered)</p>
+                <p>Admin: admin@hostel.com / admin123</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= APPLICATION ================= -->
+<div id="app" class="hidden">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-logo">
+            <span class="sidebar-logo-icon">🏠</span>
+            <div>
+                <div class="sidebar-logo-title">HostelCare</div>
+                <div class="sidebar-logo-sub">DPCOE</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <button class="sidebar-link active" data-page="dashboard">
+                <span class="sidebar-link-icon">📊</span>
+                Dashboard
+            </button>
+
+            <button class="sidebar-link" data-page="complaints">
+                <span class="sidebar-link-icon">📋</span>
+                Complaints
+            </button>
+
+            <button class="sidebar-link student-only" data-page="newComplaint">
+                <span class="sidebar-link-icon">📝</span>
+                New Complaint
+            </button>
+
+            <button class="sidebar-link" data-page="insights">
+                <span class="sidebar-link-icon">🤖</span>
+                AI Insights
+            </button>
+
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">👤</div>
+            <div class="sidebar-user-info">
+                <span id="userName">Student</span>
+                <button id="logoutBtn" class="logout-link">Sign out</button>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="main-wrap">
+
+        <!-- Top bar -->
+        <header class="topbar">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+            <div class="topbar-title" id="topbarTitle">Dashboard</div>
+            <div class="topbar-right">
+                <span class="topbar-badge" id="topbarRole">Student</span>
+            </div>
+        </header>
+
+        <main class="content">
+
+
+            <!-- ================= DASHBOARD ================= -->
+            <section id="dashboardPage" class="page">
+
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <p class="eyebrow">HOSTEL MANAGEMENT</p>
+                        <h1 id="welcomeTitle">Good day 👋</h1>
+                        <p>Manage hostel complaints quickly and efficiently.</p>
+                    </div>
+                    <div class="banner-icon">🏠</div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-blue">📋</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Complaints</span>
+                            <strong class="stat-value" id="totalComplaints">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-warning">⏳</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Pending</span>
+                            <strong class="stat-value" id="pendingComplaints">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-info">🔧</div>
+                        <div class="stat-content">
+                            <span class="stat-label">In Progress</span>
+                            <strong class="stat-value" id="progressComplaints">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon stat-success">✅</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Resolved</span>
+                            <strong class="stat-value" id="resolvedComplaints">0</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-header">
+                    <div>
+                        <h2>Quick Actions</h2>
+                        <p class="muted">Common hostel management tasks</p>
+                    </div>
+                </div>
+
+                <div class="quick-grid">
+
+                    <button class="quick-card student-only" onclick="showPage('newComplaint')">
+                        <span class="quick-icon">📝</span>
+                        <h3>Submit Complaint</h3>
+                        <p>Report a hostel issue</p>
+                    </button>
+
+                    <button class="quick-card" onclick="showPage('complaints')">
+                        <span class="quick-icon">📋</span>
+                        <h3>View Complaints</h3>
+                        <p>Track complaint status</p>
+                    </button>
+
+                    <button class="quick-card" onclick="showPage('insights')">
+                        <span class="quick-icon">🤖</span>
+                        <h3>AI Insights</h3>
+                        <p>Analyze hostel problems</p>
+                    </button>
+
+                </div>
+
+                <!-- Recent Complaints -->
+                <div class="section-header" style="margin-top:32px;">
+                    <div>
+                        <h2>Recent Complaints</h2>
+                        <p class="muted">Latest reported hostel issues</p>
+                    </div>
+                    <button class="btn-outline" onclick="showPage('complaints')">View All</button>
+                </div>
+
+                <div id="recentComplaints" class="complaints-list"></div>
+
+            </section>
+
+
+            <!-- ================= COMPLAINTS ================= -->
+            <section id="complaintsPage" class="page hidden">
+
+                <div class="page-header">
+                    <p class="eyebrow">COMPLAINT MANAGEMENT</p>
+                    <h1>All Complaints</h1>
+                    <p class="muted">View and manage hostel complaints.</p>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="text" id="complaintSearch" placeholder="🔍  Search complaints…" class="filter-search">
+                    <select id="statusFilter" class="filter-select">
+                        <option value="All">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                    <select id="priorityFilter" class="filter-select">
+                        <option value="All">All Priority</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div id="complaintsList" class="complaints-list"></div>
+
+            </section>
+
+
+            <!-- ================= NEW COMPLAINT ================= -->
+            <section id="newComplaintPage" class="page hidden">
+
+                <div class="page-header">
+                    <p class="eyebrow">STUDENT SERVICES</p>
+                    <h1>Submit a Complaint</h1>
+                    <p class="muted">Tell us what problem you are facing. Our AI will auto-categorize it.</p>
+                </div>
+
+                <div class="form-card">
+
+                    <form id="complaintForm">
+
+                        <div class="form-row-2">
+
+                            <div class="form-group">
+                                <label for="studentName">Student Name</label>
+                                <input type="text" id="studentName" placeholder="Your full name" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="roomNumber">Room Number</label>
+                                <input type="text" id="roomNumber" placeholder="e.g. A-204" required>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label for="complaintTitle">Complaint Title</label>
+                            <input type="text" id="complaintTitle" placeholder="e.g. Bathroom tap is leaking" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="complaintDescription">Description</label>
+                            <textarea id="complaintDescription" rows="5" placeholder="Describe the problem in detail…" required></textarea>
+                        </div>
+
+                        <div class="ai-info-box">
+                            <div class="ai-info-icon">🤖</div>
+                            <div>
+                                <strong>AI Detection</strong>
+                                <p>After submitting, AI will automatically detect the category and priority level.</p>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Submit Complaint</button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= AI INSIGHTS ================= -->
+            <section id="insightsPage" class="page hidden">
+
+                <div class="page-header">
+                    <p class="eyebrow">ARTIFICIAL INTELLIGENCE</p>
+                    <h1>AI Insights 🤖</h1>
+                    <p class="muted">Smart analysis of hostel complaint patterns.</p>
+                </div>
+
+                <div class="insight-grid">
+
+                    <div class="insight-card">
+                        <span class="insight-icon">🏷️</span>
+                        <h3>Most Common Category</h3>
+                        <strong id="topCategory">—</strong>
+                        <p>AI identifies recurring problem types.</p>
+                    </div>
+
+                    <div class="insight-card">
+                        <span class="insight-icon">🚨</span>
+                        <h3>High Priority Issues</h3>
+                        <strong id="highPriorityCount">0</strong>
+                        <p>Complaints requiring immediate attention.</p>
+                    </div>
+
+                    <div class="insight-card">
+                        <span class="insight-icon">⚡</span>
+                        <h3>Resolution Rate</h3>
+                        <strong id="resolutionRate">0%</strong>
+                        <p>Percentage of complaints resolved.</p>
+                    </div>
+
+                    <div class="insight-card">
+                        <span class="insight-icon">🏠</span>
+                        <h3>Most Affected Area</h3>
+                        <strong id="topArea">—</strong>
+                        <p>AI identifies areas with most complaints.</p>
+                    </div>
+
+                </div>
+
+                <div class="ai-report-box">
+                    <div class="ai-report-icon">🧠</div>
+                    <div>
+                        <h2>AI Recommendation</h2>
+                        <p id="aiRecommendation">Submit complaints to generate smart recommendations.</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+        </main>
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>

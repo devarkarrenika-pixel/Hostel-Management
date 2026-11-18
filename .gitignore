@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+env/
+
+# Database (Render uses a persistent disk at /data)
+hostel.db
+
+# Uploads (served from disk on Render)
+uploads/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (hostel_complaint standalone)
+hostel_complaint/backend/node_modules/
+
+# Screenshots / temp files
+real_*.png
+real_*.jpg
+*.pptx
+take_real_screenshots.py
+test_watchman_flow.py
+dummy_face.jpg
+real_auth_portal.png

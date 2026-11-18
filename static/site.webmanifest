@@ -1,0 +1,20 @@
+{
+  "name": "DPCOE Hostel Gatepass Portal",
+  "short_name": "DPCOE Gatepass",
+  "description": "Official Hostel Movement & Campus Safety Management System — Dhole Patil College of Engineering, Pune",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b192c",
+  "theme_color": "#1e3a8a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "utilities"],
+  "lang": "en-IN"
+}

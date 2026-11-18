@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — DPCOE Hostel Gatepass Portal</title>
+    <meta name="description" content="Privacy and Data Protection Policy for the DPCOE Hostel Gatepass Portal at Dhole Patil College of Engineering, Pune.">
+    <link rel="canonical" href="https://{{ custom_domain }}/privacy">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="legal-page-body">
+    <header class="legal-header">
+        <div class="legal-container header-inner">
+            <div class="legal-brand">
+                <a href="/" class="brand-link">
+                    <div class="brand-icon-wrapper">
+                        <i data-lucide="shield-check" class="brand-svg"></i>
+                    </div>
+                    <div>
+                        <span class="legal-brand-title">DPCOE Gatepass</span>
+                        <span class="legal-brand-domain">{{ custom_domain }}</span>
+                    </div>
+                </a>
+            </div>
+            <div class="header-nav">
+                <a href="/" class="btn btn-secondary btn-sm">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Portal</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="legal-main">
+        <div class="legal-container">
+            <div class="legal-card">
+                <div class="legal-doc-header">
+                    <div class="doc-badge">Official Institutional Policy</div>
+                    <h1>Student Privacy and Data Protection Policy</h1>
+                    <p class="doc-meta">
+                        <span>Institution: Dhole Patil College of Engineering, Pune</span>
+                        <span class="meta-separator">•</span>
+                        <span>Effective Date: October 2026</span>
+                        <span class="meta-separator">•</span>
+                        <span>Compliance: DPDP Act 2023</span>
+                    </p>
+                </div>
+
+                <div class="legal-content">
+                    <section class="policy-section">
+                        <h2>1. Purpose and Scope</h2>
+                        <p>This Privacy Policy governs the collection, processing, storage, and protection of personal data gathered through the DPCOE Digital Hostel Gatepass System (operating on {{ custom_domain }}). This policy applies to all registered hostel residents, resident caretakers, wardens, and campus security personnel at Dhole Patil College of Engineering, Pune.</p>
+                        <p>The system is deployed strictly for student residential safety, movement accountability, and authorized campus entry and exit management during academic sessions.</p>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>2. Categories of Information Collected</h2>
+                        <p>To administer hostel gatepass requests and preserve resident safety, the following information is processed:</p>
+                        <ul>
+                            <li><strong>Student Identity Data:</strong> Full legal name, Student Roll / PRN registration identifier, room assignment, academic department, contact telephone number, and institutional email address.</li>
+                            <li><strong>Leave Request Records:</strong> Outstation destination, stated purpose of travel, planned departure date and time, duration in days, expected return schedule, and warden approval status.</li>
+                            <li><strong>Biometric Facial Signatures:</strong> Frontal facial registration photographs captured at onboarding. Live webcam verification frames captured at gate check-points are processed via normalized facial contour matching (OpenCV) solely to authenticate resident identity against the registered profile. Raw biometric imagery is never sold, licensed, or exposed to third parties.</li>
+                            <li><strong>Gate Movement and Geolocation Logs:</strong> Precise timestamp records of gate exit and entry events. Optional browser-assisted latitude and longitude coordinates transmitted during gate transactions or emergency SOS dispatches to substantiate campus proximity.</li>
+                            <li><strong>Emergency SOS Transmissions:</strong> Resident-initiated distress messages with incident coordinates routed immediately to warden administration consoles.</li>
+                        </ul>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>3. Legal Basis and Purpose of Processing</h2>
+                        <p>Processing of student personal data is conducted in accordance with:</p>
+                        <ul>
+                            <li>The Digital Personal Data Protection Act (DPDP Act 2023) of India.</li>
+                            <li>Hostel Rules and Regulations formulated under the governance of the DPCOE Management Council and Savitribai Phule Pune University guidelines.</li>
+                            <li>Legitimate institutional interests concerning student welfare, physical security, emergency disaster response, and campus access regulation.</li>
+                        </ul>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>4. Data Storage, Access Control, and Security</h2>
+                        <p>The DPCOE Gatepass system incorporates institutional security safeguards:</p>
+                        <ul>
+                            <li><strong>Authentication:</strong> Cryptographic password hashing (PBKDF2/SHA-256 via Werkzeug Security) for all student and staff credentials.</li>
+                            <li><strong>Role-Based Access Control (RBAC):</strong> Student profiles, pending applications, and emergency logs are accessible exclusively to authorized hostel wardens and institutional administration.</li>
+                            <li><strong>Network Security:</strong> All data transmissions over {{ custom_domain }} are encrypted via TLS 1.3 protocol.</li>
+                            <li><strong>Local Database Isolation:</strong> Operational records reside in localized, secured database storage with foreign key constraints and automated transaction integrity.</li>
+                        </ul>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>5. Retention and Deletion Schedule</h2>
+                        <p>Student profile information and facial reference data are retained for the duration of the student's residential stay in DPCOE Hostels. Movement logs and leave audit histories are maintained for one academic year for audit and disciplinary compliance, after which they are archived or permanently expunged upon student graduation or hostel clearance.</p>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>6. Third-Party Sharing Restrictions</h2>
+                        <p>DPCOE maintains a strict zero-disclosure stance regarding student data. Personal information collected through the gatepass system is never shared with commercial advertising brokers, data brokers, or non-educational third parties. Disclosures are restricted solely to:</p>
+                        <ul>
+                            <li>Parent or legal guardian notification in the event of an unexcused curfew violation or emergency.</li>
+                            <li>Law enforcement or emergency healthcare agencies when required by applicable law or acute medical crisis.</li>
+                        </ul>
+                    </section>
+
+                    <section class="policy-section">
+                        <h2>7. Resident Rights and Inquiries</h2>
+                        <p>Registered students have the right to inspect their personal movement records, request corrections to contact information, and review past gatepass history through the student portal dashboard. For inquiries regarding data handling or grievance redressal, residents may contact:</p>
+                        <div class="contact-box">
+                            <strong>Hostel Administration Office</strong><br>
+                            Dhole Patil College of Engineering<br>
+                            Near Eon IT Park, Wagholi, Pune, Maharashtra 412207<br>
+                            Email: <span class="contact-link">warden@dpcoe.ac.in</span> | Security Desk: +91 20 6605 9900
+                        </div>
+                    </section>
+                </div>
+
+                <div class="legal-doc-footer">
+                    <p class="copyright-text">© 2026 Dhole Patil College of Engineering. All rights reserved.</p>
+                    <div class="footer-links">
+                        <a href="/terms">Terms & Conditions</a>
+                        <span class="meta-separator">•</span>
+                        <a href="/">Portal Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
