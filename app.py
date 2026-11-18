@@ -28,7 +28,8 @@ CUSTOM_DOMAIN = os.environ.get("CUSTOM_DOMAIN", "gatepass.dpcoe.ac.in")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Use Render's persistent disk (/data) in production, local dir in dev
-DATA_DIR = os.environ.get("RENDER_VOLUME_PATH", BASE_DIR)
+_render_vol = os.environ.get("RENDER_VOLUME_PATH", "")
+DATA_DIR = _render_vol if (_render_vol and os.path.isdir(_render_vol)) else BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "hostel.db")
 UPLOAD_DIR = os.path.join(DATA_DIR, "uploads", "student_photos")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -1192,5 +1193,6 @@ init_db()
 init_complaints_db()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(debug=True, host="0.0.0.0", port=port)
 
