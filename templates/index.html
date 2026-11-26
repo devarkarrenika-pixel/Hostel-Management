@@ -614,6 +614,10 @@
                 <i data-lucide="message-square-warning" aria-hidden="true"></i> <span>Complaints</span>
                 <span id="wardenComplaintsBadge" class="nav-badge warning hidden" aria-label="Pending complaints">0</span>
             </button>
+            <div class="nav-divider" role="separator"></div>
+            <button class="nav-item" onclick="showSection('allRecordsSection')">
+                <i data-lucide="database" aria-hidden="true"></i> <span>All Records</span>
+            </button>
         </nav>
 
         <!-- Watchman Navigation -->
@@ -1437,9 +1441,65 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
     </section>`;
 
+    /* ---- ALL RECORDS PANEL (Warden) ---- */
+    const allRecordsHTML = `
+    <section id="allRecordsSection" class="section hidden" aria-labelledby="pageTitle">
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3><i data-lucide="database" aria-hidden="true"></i> All Records — Persistent Database</h3>
+                    <p class="muted">Complete, permanent record of all registered students and all movement history. Data is always stored in the database and persists even after logout.</p>
+                </div>
+                <div class="header-action-group">
+                    <button class="btn btn-secondary btn-sm" onclick="loadAllRecords()" aria-label="Refresh records">
+                        <i data-lucide="refresh-cw" aria-hidden="true"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="cards" id="allRecordsSummaryCards" style="margin-bottom:20px;">
+                <div class="stat-card">
+                    <div class="stat-icon info"><i data-lucide="users" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Registered Students</span><b id="arStudents">—</b></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon primary"><i data-lucide="ticket" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Total Gatepasses</span><b id="arGatepasses">—</b></div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-icon success"><i data-lucide="arrow-left-right" aria-hidden="true"></i></div>
+                    <div class="stat-info"><span>Total Movements</span><b id="arMovements">—</b></div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs-segmented" role="tablist" style="margin-bottom:20px;">
+                <button id="arTabStudents" class="tab-btn active" onclick="switchAllRecordsTab('students')" role="tab">
+                    <i data-lucide="users" aria-hidden="true"></i> Registered Students
+                </button>
+                <button id="arTabMovements" class="tab-btn" onclick="switchAllRecordsTab('movements')" role="tab">
+                    <i data-lucide="arrow-left-right" aria-hidden="true"></i> All Movements
+                </button>
+                <button id="arTabGatepasses" class="tab-btn" onclick="switchAllRecordsTab('gatepasses')" role="tab">
+                    <i data-lucide="ticket" aria-hidden="true"></i> All Gatepasses
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="search-wrapper" style="margin-bottom:16px;">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input id="allRecordsSearch" oninput="filterAllRecords()" placeholder="Search by name, ID, event type, room..." aria-label="Search records">
+            </div>
+
+            <!-- Content area -->
+            <div id="allRecordsContent" class="table-responsive" aria-live="polite"></div>
+        </div>
+    </section>`;
+
     const main = document.getElementById('mainContent');
     if (main) {
-        main.insertAdjacentHTML('beforeend', studentComplaintsHTML + wardenComplaintsHTML);
+        main.insertAdjacentHTML('beforeend', studentComplaintsHTML + wardenComplaintsHTML + allRecordsHTML);
         if (window.lucide) window.lucide.createIcons();
     }
 });

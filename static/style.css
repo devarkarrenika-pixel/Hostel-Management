@@ -1098,6 +1098,28 @@ tr:hover td {
     font-weight: 600;
 }
 
+/* Utility badge variants (used in All Records table) */
+.badge-success, .badge.badge-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+.badge-danger, .badge.badge-danger {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+}
+.badge-warning, .badge.badge-warning {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+}
+.badge-secondary, .badge.badge-secondary {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+}
+
 .badge-dot {
     width: 6px;
     height: 6px;

@@ -1187,6 +1187,58 @@ def complaint_stats():
 
 
 # ---------------------------------------------------------------------------
+# API: All Records (Warden only - persistent view of all data)
+# ---------------------------------------------------------------------------
+@app.get("/api/warden/all-records")
+def warden_all_records():
+    """Return all registered students and all movement records for the warden dashboard."""
+    if not warden_required():
+        return jsonify({"ok": False}), 403
+
+    conn = db()
+
+    # All students
+    students = conn.execute("""
+        SELECT student_id, name, room, block, floor, branch, contact, email, created_at, photo_path
+        FROM students ORDER BY created_at DESC
+    """).fetchall()
+
+    # All movements with student details
+    movements = conn.execute("""
+        SELECT m.id, m.gatepass_id, m.student_id, m.event_type, m.event_time,
+               m.latitude, m.longitude, m.photo_verified, m.remark, m.recorded_by,
+               s.name, s.room, s.branch, s.contact
+        FROM movements m
+        JOIN students s ON m.student_id = s.student_id
+        ORDER BY m.id DESC
+    """).fetchall()
+
+    # All gatepasses with student info
+    gatepasses = conn.execute("""
+        SELECT g.gatepass_id, g.student_id, g.purpose, g.leave_date, g.leave_time,
+               g.days, g.return_date, g.status, g.denial_reason, g.created_at,
+               g.approved_at, s.name, s.room, s.branch, s.block, s.floor
+        FROM gatepasses g
+        JOIN students s ON g.student_id = s.student_id
+        ORDER BY g.id DESC
+    """).fetchall()
+
+    conn.close()
+
+    return jsonify({
+        "ok": True,
+        "students": [dict(r) for r in students],
+        "movements": [dict(r) for r in movements],
+        "gatepasses": [dict(r) for r in gatepasses],
+        "summary": {
+            "total_students": len(students),
+            "total_movements": len(movements),
+            "total_gatepasses": len(gatepasses),
+        }
+    })
+
+
+# ---------------------------------------------------------------------------
 # Startup
 # ---------------------------------------------------------------------------
 init_db()

@@ -411,7 +411,8 @@ function showSection(id) {
         watchmanDashboard: "Security Gate Console",
         watchmanScannerSection: "QR Code Gate Scanner",
         watchmanEmergencySection: "Campus Emergency SOS Hub",
-        watchmanMovementSection: "Gate Movement Register"
+        watchmanMovementSection: "Gate Movement Register",
+        allRecordsSection: "All Records — Persistent Database"
     };
     const label = titles[id] || "Dashboard";
     if ($("pageTitle")) $("pageTitle").textContent = label;
@@ -2155,5 +2156,162 @@ async function updateComplaintStatus(id, newStatus) {
         _orig(id);
         if (id === 'complaintsSection')      loadStudentComplaints();
         if (id === 'wardenComplaintsSection') loadWardenComplaints();
+        if (id === 'allRecordsSection')       loadAllRecords();
     };
 })();
+
+/* =============================================
+   ALL RECORDS (Warden) — Persistent Database View
+   ============================================= */
+let _allRecordsCache = { students: [], movements: [], gatepasses: [] };
+let _allRecordsTab = 'students';
+
+async function loadAllRecords() {
+    const content = $('allRecordsContent');
+    if (content) content.innerHTML = skeletonTable(5, 5);
+    try {
+        const data = await api('/api/warden/all-records');
+        _allRecordsCache = data;
+        // Update summary stats
+        if ($('arStudents'))  $('arStudents').textContent  = data.summary.total_students;
+        if ($('arGatepasses')) $('arGatepasses').textContent = data.summary.total_gatepasses;
+        if ($('arMovements')) $('arMovements').textContent  = data.summary.total_movements;
+        renderAllRecordsTab();
+    } catch (err) {
+        if (content) content.innerHTML = `<div class="empty-state"><p style="color:var(--danger)">Failed to load records: ${escapeHtml(err.message)}</p></div>`;
+    }
+}
+
+function switchAllRecordsTab(tab) {
+    _allRecordsTab = tab;
+    ['students','movements','gatepasses'].forEach(t => {
+        const btn = $('arTab' + t.charAt(0).toUpperCase() + t.slice(1));
+        if (btn) btn.classList.toggle('active', t === tab);
+    });
+    renderAllRecordsTab();
+}
+
+function filterAllRecords() {
+    renderAllRecordsTab();
+}
+
+function renderAllRecordsTab() {
+    const q = ($('allRecordsSearch')?.value || '').toLowerCase().trim();
+    const content = $('allRecordsContent');
+    if (!content) return;
+
+    if (_allRecordsTab === 'students') {
+        const rows = _allRecordsCache.students.filter(s =>
+            !q ||
+            (s.name||'').toLowerCase().includes(q) ||
+            (s.student_id||'').toLowerCase().includes(q) ||
+            (s.room||'').toLowerCase().includes(q) ||
+            (s.branch||'').toLowerCase().includes(q) ||
+            (s.email||'').toLowerCase().includes(q) ||
+            (s.contact||'').toLowerCase().includes(q)
+        );
+        if (!rows.length) {
+            content.innerHTML = emptyState('users', 'No Students Found', 'No registered students match your search.');
+            refreshIcons();
+            return;
+        }
+        let html = `<table class="data-table" role="grid">
+            <thead><tr>
+                <th>#</th><th>Student ID</th><th>Name</th><th>Room</th><th>Block / Floor</th>
+                <th>Branch</th><th>Contact</th><th>Email</th><th>Registered On</th>
+            </tr></thead><tbody>`;
+        rows.forEach((s, i) => {
+            html += `<tr>
+                <td class="muted">${i + 1}</td>
+                <td><span class="pass-id-tag">${escapeHtml(s.student_id)}</span></td>
+                <td><strong>${escapeHtml(s.name)}</strong></td>
+                <td>${escapeHtml(s.room || '—')}</td>
+                <td>${escapeHtml((s.block || '—') + ' / ' + (s.floor || '—'))}</td>
+                <td>${escapeHtml(s.branch || '—')}</td>
+                <td><a href="tel:${escapeHtml(s.contact)}" class="phone-link">${escapeHtml(s.contact || '—')}</a></td>
+                <td>${escapeHtml(s.email || '—')}</td>
+                <td class="muted">${escapeHtml((s.created_at || '').replace('T', ' '))}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+
+    } else if (_allRecordsTab === 'movements') {
+        const rows = _allRecordsCache.movements.filter(m =>
+            !q ||
+            (m.name||'').toLowerCase().includes(q) ||
+            (m.student_id||'').toLowerCase().includes(q) ||
+            (m.event_type||'').toLowerCase().includes(q) ||
+            (m.remark||'').toLowerCase().includes(q) ||
+            (m.recorded_by||'').toLowerCase().includes(q) ||
+            (m.gatepass_id||'').toLowerCase().includes(q)
+        );
+        if (!rows.length) {
+            content.innerHTML = emptyState('arrow-left-right', 'No Movements Found', 'No gate movements match your search.');
+            refreshIcons();
+            return;
+        }
+        let html = `<table class="data-table" role="grid">
+            <thead><tr>
+                <th>#</th><th>Gatepass ID</th><th>Student</th><th>Room</th><th>Event</th>
+                <th>Time</th><th>Recorded By</th><th>Remark</th><th>Photo Verified</th>
+            </tr></thead><tbody>`;
+        rows.forEach((m, i) => {
+            const isExit = m.event_type === 'LEFT_HOSTEL' || m.event_type === 'EXIT';
+            const badgeCls = isExit ? 'Rejected' : 'Approved';
+            const label = m.event_type === 'LEFT_HOSTEL' ? '⬆ Left Hostel'
+                : m.event_type === 'REACHED_HOSTEL' ? '⬇ Reached Hostel'
+                : m.event_type === 'EXIT' ? '⬆ Exit'
+                : '⬇ Entry';
+            html += `<tr>
+                <td class="muted">${i + 1}</td>
+                <td><span class="pass-id-tag">${escapeHtml(m.gatepass_id || '—')}</span></td>
+                <td><strong>${escapeHtml(m.name || m.student_id)}</strong><br><small class="muted">${escapeHtml(m.student_id)}</small></td>
+                <td>${escapeHtml(m.room || '—')}</td>
+                <td><span class="badge ${badgeCls}">${label}</span></td>
+                <td>${escapeHtml((m.event_time || '').replace('T', ' '))}</td>
+                <td>${escapeHtml(m.recorded_by || '—')}</td>
+                <td>${escapeHtml(m.remark || '—')}</td>
+                <td>${m.photo_verified ? '<span class="badge Approved">✓ Yes</span>' : '<span class="muted">No</span>'}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+
+    } else if (_allRecordsTab === 'gatepasses') {
+        const rows = _allRecordsCache.gatepasses.filter(g =>
+            !q ||
+            (g.name||'').toLowerCase().includes(q) ||
+            (g.student_id||'').toLowerCase().includes(q) ||
+            (g.gatepass_id||'').toLowerCase().includes(q) ||
+            (g.purpose||'').toLowerCase().includes(q) ||
+            (g.status||'').toLowerCase().includes(q)
+        );
+        if (!rows.length) {
+            content.innerHTML = emptyState('ticket', 'No Gatepasses Found', 'No gatepass records match your search.');
+            refreshIcons();
+            return;
+        }
+        let html = `<table class="data-table" role="grid">
+            <thead><tr>
+                <th>#</th><th>Gatepass ID</th><th>Student</th><th>Purpose</th>
+                <th>Leave Date</th><th>Return Date</th><th>Days</th><th>Status</th><th>Applied On</th>
+            </tr></thead><tbody>`;
+        rows.forEach((g, i) => {
+            const sCls = g.status === 'Approved' ? 'badge-success' : g.status === 'Rejected' ? 'badge-danger' : 'badge-warning';            html += `<tr>
+                <td class="muted">${i + 1}</td>
+                <td><span class="pass-id-tag">${escapeHtml(g.gatepass_id)}</span></td>
+                <td><strong>${escapeHtml(g.name || g.student_id)}</strong><br><small class="muted">${escapeHtml(g.student_id)}</small></td>
+                <td>${escapeHtml(g.purpose || '—')}</td>
+                <td>${escapeHtml(g.leave_date || '—')} ${escapeHtml(g.leave_time || '')}</td>
+                <td>${escapeHtml(g.return_date || '—')}</td>
+                <td>${escapeHtml(String(g.days || '—'))}</td>
+                <td><span class="badge ${sCls}">${escapeHtml(g.status)}</span></td>
+                <td class="muted">${escapeHtml((g.created_at || '').replace('T', ' '))}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+    }
+    refreshIcons();
+}
