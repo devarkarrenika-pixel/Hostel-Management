@@ -1,6 +1,10 @@
 from flask import Flask, request, jsonify, render_template, session, redirect, send_from_directory, Response
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from io import BytesIO
+from flask import send_file
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment
 import sqlite3
 import os
 import uuid
@@ -27,9 +31,16 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 CUSTOM_DOMAIN = os.environ.get("CUSTOM_DOMAIN", "gatepass.dpcoe.ac.in")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Use Render's persistent disk (/data) in production, local dir in dev
-_render_vol = os.environ.get("RENDER_VOLUME_PATH", "")
-DATA_DIR = _render_vol if (_render_vol and os.path.isdir(_render_vol)) else BASE_DIR
+# Use Render's persistent disk (/data) in production and the project directory locally.
+# Never silently fall back to an ephemeral app directory when a volume was requested.
+_render_vol = os.environ.get("RENDER_VOLUME_PATH", "").strip()
+if _render_vol and not os.path.isdir(_render_vol):
+    raise RuntimeError(
+        f"RENDER_VOLUME_PATH is set to {_render_vol!r}, but that persistent volume is not mounted. "
+        "Refusing to store database data on ephemeral application storage."
+    )
+
+DATA_DIR = _render_vol or BASE_DIR
 DB_PATH = os.path.join(DATA_DIR, "hostel.db")
 UPLOAD_DIR = os.path.join(DATA_DIR, "uploads", "student_photos")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -83,9 +94,10 @@ def add_security_headers(response):
 # Database helpers
 # ---------------------------------------------------------------------------
 def db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 30000")
     return conn
 
 
@@ -230,27 +242,68 @@ def save_base64_image(data_url, student_id):
 
 
 def face_signature(image_path):
-    """Create a simple OpenCV face signature for a demo verification flow."""
+    """Detect and normalize a face using OpenCV Haar Cascade."""
+
     if not CV2_AVAILABLE:
+        print("ERROR: OpenCV is not available.")
         return None
+
     img = cv2.imread(image_path)
+
     if img is None:
+        print("ERROR: Could not read image:", image_path)
         return None
+
+    # Resize very large images for consistent processing.
+    height, width = img.shape[:2]
+    if width > 1200:
+        scale = 1200 / width
+        img = cv2.resize(
+            img,
+            (int(width * scale), int(height * scale))
+        )
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-    detector = cv2.CascadeClassifier(cascade_path)
-    faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(80, 80))
 
-    if len(faces) == 0:
+    # Improve contrast in poorly lit webcam images.
+    gray = cv2.equalizeHist(gray)
+
+    cascade_path = (
+        cv2.data.haarcascades
+        + "haarcascade_frontalface_default.xml"
+    )
+
+    detector = cv2.CascadeClassifier(cascade_path)
+
+    if detector.empty():
+        print("ERROR: Haar Cascade could not be loaded.")
         return None
 
-    # Use the largest detected face.
-    x, y, w, h = max(faces, key=lambda r: r[2] * r[3])
+    # More tolerant detection settings.
+    faces = detector.detectMultiScale(
+        gray,
+        scaleFactor=1.05,
+        minNeighbors=4,
+        minSize=(40, 40)
+    )
+
+    if len(faces) == 0:
+        print("WARNING: No face detected in:", image_path)
+        return None
+
+    # Select the largest detected face.
+    x, y, w, h = max(
+        faces,
+        key=lambda face: face[2] * face[3]
+    )
+
     face = gray[y:y+h, x:x+w]
+
     face = cv2.resize(face, (160, 160))
     face = cv2.equalizeHist(face)
+
     return face
+
 
 
 def verify_face(registered_path, live_path):
@@ -1236,7 +1289,6 @@ def warden_all_records():
             "total_gatepasses": len(gatepasses),
         }
     })
-
 
 # ---------------------------------------------------------------------------
 # Startup
