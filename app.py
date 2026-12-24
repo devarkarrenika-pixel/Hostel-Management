@@ -47,6 +47,12 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
 
+# YuNet face detector and SFace face recognizer (keep these files in ./models)
+MODEL_DIR = os.path.join(BASE_DIR, "models")
+YUNET_MODEL_PATH = os.path.join(MODEL_DIR, "face_detection_yunet_2023mar.onnx")
+SFACE_MODEL_PATH = os.path.join(MODEL_DIR, "face_recognition_sface_2021dec.onnx")
+FACE_MATCH_THRESHOLD = float(os.environ.get("FACE_MATCH_THRESHOLD", "0.363"))
+
 # ---------------------------------------------------------------------------
 # Flask-Mail configuration (set environment variables to enable)
 # ---------------------------------------------------------------------------
@@ -303,20 +309,109 @@ def face_signature(image_path):
     face = cv2.equalizeHist(face)
 
     return face
+def resolve_upload_path(stored_path):
+    """Resolve a stored upload path for both local development and Render disk."""
+    if not stored_path:
+        return None
+    if os.path.isabs(stored_path):
+        return stored_path
+    candidates = [os.path.join(BASE_DIR, stored_path), os.path.join(DATA_DIR, stored_path)]
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return candidates[0]
+
+
+def extract_face_embedding(image_path):
+    """Detect one face with YuNet and return its SFace feature vector."""
+    if not CV2_AVAILABLE:
+        return None, "OpenCV is not installed. Install opencv-python-headless."
+
+    if not os.path.isfile(YUNET_MODEL_PATH) or not os.path.isfile(SFACE_MODEL_PATH):
+        return None, "Face AI model files are missing. Check the project models folder."
+
+    image = cv2.imread(image_path)
+    if image is None:
+        return None, "The image could not be opened. Please upload or capture it again."
+
+    height, width = image.shape[:2]
+    try:
+        detector = cv2.FaceDetectorYN_create(
+            YUNET_MODEL_PATH, "", (width, height), 0.8, 0.3, 5000
+        )
+        detector.setInputSize((width, height))
+        _, faces = detector.detect(image)
+
+        if faces is None or len(faces) == 0:
+            return None, "No face detected. Face the camera directly with good lighting."
+        if len(faces) > 1:
+            return None, "More than one face detected. Only one person should be in the photo."
+
+        recognizer = cv2.FaceRecognizerSF_create(SFACE_MODEL_PATH, "")
+        aligned_face = recognizer.alignCrop(image, faces[0])
+        feature = recognizer.feature(aligned_face)
+        if feature is None or feature.size == 0:
+            return None, "Could not extract facial features. Please try another photo."
+        return feature.astype(np.float32), None
+    except Exception as exc:
+        app.logger.exception("Face model processing failed")
+        return None, f"Face recognition could not process the image: {exc}"
 
 
 
 def verify_face(registered_path, live_path):
-    a = face_signature(registered_path)
-    b = face_signature(live_path)
-    if a is None or b is None:
-        return False, "Face could not be detected in one or both images."
+    """Compare registered and live SFace embeddings using cosine similarity."""
+    registered_feature, registered_error = extract_face_embedding(registered_path)
+    if registered_feature is None:
+        return False, "Registered photo: " + registered_error
 
-    # Normalized mean absolute pixel difference.
-    diff = np.mean(cv2.absdiff(a, b)) / 255.0
-    # This is intentionally conservative for a college demo.
-    score = max(0.0, 1.0 - diff)
-    return score >= 0.58, f"Face similarity score: {score:.2f}"
+    live_feature, live_error = extract_face_embedding(live_path)
+    if live_feature is None:
+        return False, "Live photo: " + live_error
+
+    a = registered_feature.reshape(1, -1)
+    b = live_feature.reshape(1, -1)
+    denominator = float(np.linalg.norm(a) * np.linalg.norm(b))
+    if denominator == 0:
+        return False, "Face features could not be compared. Please try again."
+
+    score = float(np.dot(a.ravel(), b.ravel()) / denominator)
+    return score >= FACE_MATCH_THRESHOLD, (
+        f"Face similarity score: {score:.3f} "
+        f"(required: {FACE_MATCH_THRESHOLD:.3f})"
+    )
+
+
+def verify_student_live_photo(student_id, photo_data_url):
+    """Verify a captured image against the student's own registration photo."""
+    if not photo_data_url:
+        return False, "A live camera photo is required for face verification."
+
+    live_relative_path = save_base64_image(photo_data_url, "movement_" + str(student_id))
+    if not live_relative_path:
+        return False, "The live camera photo is invalid. Please capture it again."
+
+    live_path = resolve_upload_path(live_relative_path)
+    conn = db()
+    student = conn.execute(
+        "SELECT photo_path FROM students WHERE student_id=?", (student_id,)
+    ).fetchone()
+    conn.close()
+
+    registered_path = resolve_upload_path(student["photo_path"]) if student and student["photo_path"] else None
+    try:
+        if not registered_path or not os.path.isfile(registered_path):
+            return False, "The student's registered face photo was not found. Contact the warden."
+        if not live_path or not os.path.isfile(live_path):
+            return False, "The captured photo could not be saved. Please try again."
+        return verify_face(registered_path, live_path)
+    finally:
+        # Do not retain every temporary gate camera capture after verification.
+        try:
+            if live_path and os.path.isfile(live_path):
+                os.remove(live_path)
+        except OSError:
+            app.logger.warning("Could not remove temporary movement photo: %s", live_path)
 
 
 # ---------------------------------------------------------------------------
@@ -427,6 +522,19 @@ def register():
     photo_path = save_base64_image(data.get("photo"), data["student_id"].strip())
     if not photo_path:
         return jsonify({"ok": False, "message": "A clear registration photo is required."}), 400
+
+    registration_photo = resolve_upload_path(photo_path)
+    face_feature, face_error = extract_face_embedding(registration_photo)
+    if face_feature is None:
+        try:
+            if registration_photo and os.path.isfile(registration_photo):
+                os.remove(registration_photo)
+        except OSError:
+            pass
+        return jsonify({
+            "ok": False,
+            "message": "Registration photo verification failed. " + face_error
+        }), 400
 
     conn = db()
     try:
@@ -638,6 +746,11 @@ def movement():
     if event_type not in ("ENTRY", "EXIT") or not gatepass_id:
         return jsonify({"ok": False, "message": "Invalid movement request."}), 400
 
+    # Never record a student movement unless their live face matches registration.
+    verified, detail = verify_student_live_photo(session["student_id"], data.get("photo"))
+    if not verified:
+        return jsonify({"ok": False, "message": "Photo verification failed. " + detail}), 403
+
     conn = db()
     gp = conn.execute("""
         SELECT * FROM gatepasses WHERE gatepass_id=? AND student_id=? AND status='Approved'
@@ -646,32 +759,23 @@ def movement():
         conn.close()
         return jsonify({"ok": False, "message": "Approved gatepass not found."}), 404
 
-    photo_verified = 0
-    if data.get("photo"):
-        live_path = save_base64_image(data["photo"], "movement_" + session["student_id"])
-        student = conn.execute("SELECT photo_path FROM students WHERE student_id=?", (session["student_id"],)).fetchone()
-        if live_path and student and student["photo_path"]:
-            verified, detail = verify_face(
-                os.path.join(BASE_DIR, student["photo_path"]),
-                os.path.join(BASE_DIR, live_path)
-            )
-            if not verified:
-                conn.close()
-                return jsonify({"ok": False, "message": "Photo verification failed. " + detail}), 403
-            photo_verified = 1
-
     conn.execute("""
         INSERT INTO movements
         (gatepass_id,student_id,event_type,event_time,latitude,longitude,photo_verified)
-        VALUES (?,?,?,?,?,?,?)
+        VALUES (?,?,?,?,?,?,1)
     """, (
         gatepass_id, session["student_id"], event_type,
         datetime.now().isoformat(timespec="seconds"),
-        data.get("latitude"), data.get("longitude"), photo_verified
+        data.get("latitude"), data.get("longitude")
     ))
     conn.commit()
     conn.close()
-    return jsonify({"ok": True, "message": f"{event_type} recorded.", "photo_verified": bool(photo_verified)})
+    return jsonify({
+        "ok": True,
+        "message": f"{event_type} recorded after face verification.",
+        "photo_verified": True,
+        "verification_detail": detail
+    })
 
 
 @app.get("/api/movements")
@@ -876,14 +980,19 @@ def watchman_record_movement():
         return jsonify({"ok": False, "message": "Select valid movement type (Left Hostel or Reached Hostel)."}), 400
 
     conn = db()
-    gp = conn.execute("SELECT student_id, status FROM gatepasses WHERE gatepass_id = ?", (gatepass_id,)).fetchone()
+    gp = conn.execute(
+        "SELECT student_id, status FROM gatepasses WHERE gatepass_id = ?", (gatepass_id,)
+    ).fetchone()
+    conn.close()
     if not gp:
-        conn.close()
         return jsonify({"ok": False, "message": "Gatepass not found."}), 404
 
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    event_time_str = custom_time if custom_time else now_str
+    verified, detail = verify_student_live_photo(gp["student_id"], data.get("photo"))
+    if not verified:
+        return jsonify({"ok": False, "message": "Photo verification failed. " + detail}), 403
 
+    event_time_str = custom_time if custom_time else datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conn = db()
     conn.execute("""
         INSERT INTO movements (gatepass_id, student_id, event_type, event_time, latitude, longitude, photo_verified, remark, recorded_by)
         VALUES (?, ?, ?, ?, ?, ?, 1, ?, 'Main Gate Security')
@@ -893,11 +1002,13 @@ def watchman_record_movement():
 
     return jsonify({
         "ok": True,
-        "message": f"Successfully logged '{display_action}' for {gp['student_id']} ({gatepass_id}) at {event_time_str}.",
+        "message": f"Successfully logged '{display_action}' for {gp['student_id']} ({gatepass_id}) at {event_time_str} after face verification.",
         "event_type": event_type,
         "event_time": event_time_str,
         "remark": remark,
-        "gatepass_id": gatepass_id
+        "gatepass_id": gatepass_id,
+        "photo_verified": True,
+        "verification_detail": detail
     })
 
 
