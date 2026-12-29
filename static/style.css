@@ -4036,3 +4036,108 @@ input:focus, select:focus, textarea:focus {
 .carousel-tag, .carousel-btn:hover {
     background: #15803d !important;
 }
+
+
+/* =============================================
+   FULL-SCREEN SPLIT LAYOUT & GREEN/BLACK/WHITE POLISH
+   ============================================= */
+.auth-page {
+    min-height: 100vh;
+    width: 100%;
+    padding: 0 !important;
+    background: #ffffff !important;
+    display: flex;
+    align-items: stretch;
+}
+
+.auth-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: grid !important;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: stretch;
+}
+
+.campus-carousel {
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100vh;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.carousel-caption {
+    padding: 3rem !important;
+}
+
+.carousel-caption h3 {
+    font-size: 2rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.carousel-caption p {
+    font-size: 1rem !important;
+    max-width: 480px;
+}
+
+.auth-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh;
+    border-radius: 0 !important;
+    border: none !important;
+    border-left: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 3.5rem !important;
+}
+
+.brand-institution {
+    color: #15803d !important;
+}
+
+.brand-icon-wrapper {
+    background: #0f0f0f !important;
+}
+
+.tab-btn.active {
+    color: #15803d !important;
+    border-bottom-color: #15803d !important;
+}
+
+.btn-primary, .btn-primary[type="submit"] {
+    background: #15803d !important;
+    color: #ffffff !important;
+    border-color: #15803d !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #166534 !important;
+}
+
+.link-btn, a {
+    color: #15803d;
+}
+
+@media (max-width: 900px) {
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+    .campus-carousel {
+        min-height: 260px;
+        height: 260px !important;
+    }
+    .auth-card {
+        min-height: auto;
+        padding: 2rem 1.5rem !important;
+        border-left: none !important;
+    }
+}
