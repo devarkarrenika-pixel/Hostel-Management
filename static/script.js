@@ -212,7 +212,7 @@ async function api(url, options = {}) {
         ...options
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || "Request failed");
+    if (!res.ok) throw new Error(data.message || `Request failed (HTTP ${res.status})`);
     return data;
 }
 
@@ -263,6 +263,30 @@ async function fileToDataURL(file) {
     });
 }
 
+async function compressImageToDataURL(file, maxDim = 800, quality = 0.85) {
+    const rawUrl = await fileToDataURL(file);
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (Math.max(w, h) > maxDim) {
+                const scale = maxDim / Math.max(w, h);
+                w = Math.round(w * scale);
+                h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+    });
+}
+
 async function registerStudent(e) {
     e.preventDefault();
     if ($("regPassword").value !== $("regConfirmPassword").value) {
@@ -294,7 +318,7 @@ async function registerStudent(e) {
             contact: $("regContact").value,
             email: $("regEmail").value,
             password: $("regPassword").value,
-            photo: await fileToDataURL(photo)
+            photo: await compressImageToDataURL(photo)
         };
         const result = await api("/api/register", {
             method: "POST",

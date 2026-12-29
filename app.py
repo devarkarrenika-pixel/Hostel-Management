@@ -270,6 +270,12 @@ def detect_face_boxes(image_path):
     if img is None:
         return []
 
+    h, w = img.shape[:2]
+    scale = 1.0
+    if max(h, w) > 1000:
+        scale = 1000.0 / max(h, w)
+        img = cv2.resize(img, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
 
@@ -296,6 +302,8 @@ def detect_face_boxes(image_path):
             flags=cv2.CASCADE_SCALE_IMAGE
         )
         boxes = _unique_face_boxes(raw_boxes)
+    if scale != 1.0 and boxes:
+        boxes = [(int(x / scale), int(y / scale), int(bw / scale), int(bh / scale)) for (x, y, bw, bh) in boxes]
     return boxes
 
 
@@ -518,6 +526,10 @@ def register():
         conn.commit()
     except sqlite3.IntegrityError:
         conn.close()
+        try:
+            os.remove(os.path.join(BASE_DIR, photo_path))
+        except OSError:
+            pass
         return jsonify({"ok": False, "message": "Student ID already registered."}), 409
     conn.close()
     return jsonify({"ok": True, "message": "Registration successful. You can now log in."})
