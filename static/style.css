@@ -3656,3 +3656,51 @@ input:focus, select:focus, textarea:focus {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(4, 69, 175, 0.24);
 }
+
+
+/* =============================================
+   PORTAL DASHBOARD: TYPEFORM-INSPIRED POLISH
+   ============================================= */
+.sidebar {
+    background: #191919 !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.nav-item {
+    border-radius: 10px;
+    margin: 2px 10px;
+    padding: 0.7rem 0.95rem;
+    font-weight: 500;
+}
+
+.nav-item.active {
+    background: #0445af !important;
+    border-left: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(4, 69, 175, 0.3);
+}
+
+.topbar, .portal-header {
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(25, 25, 25, 0.08) !important;
+}
+
+.main-content, .dashboard-content {
+    background-color: #fafaf9 !important;
+}
+
+.table-container, .table-wrapper {
+    border-radius: 14px;
+    border: 1px solid rgba(25, 25, 25, 0.08);
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 4px 16px -4px rgba(25, 25, 25, 0.05);
+}
+
+.modal-content, .modal-box {
+    border-radius: 16px !important;
+    border: 1px solid rgba(25, 25, 25, 0.1) !important;
+    padding: 1.75rem !important;
+}
