@@ -3976,3 +3976,63 @@ input:focus, select:focus, textarea:focus {
     background: #ffffff;
     width: 18px;
 }
+
+
+/* =============================================
+   GREEN, BLACK & WHITE COLOUR THEME
+   ============================================= */
+:root {
+    --bg-main: #fafafa;
+    --surface: #ffffff;
+    --primary: #15803d;
+    --primary-hover: #166534;
+    --accent: #15803d;
+    --primary-ring: rgba(21, 128, 61, 0.18);
+}
+
+body {
+    background-color: #fafafa !important;
+    color: #0f0f0f !important;
+}
+
+.auth-section, .login-container {
+    background: linear-gradient(180deg, #fafafa 0%, #f0f4f1 100%) !important;
+}
+
+.stat-card {
+    border-top: 3px solid #15803d !important;
+}
+
+.sidebar {
+    background: #0f0f0f !important;
+    border-right: 1px solid #262626 !important;
+}
+
+.nav-item.active {
+    background: #15803d !important;
+    color: #ffffff !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #15803d !important;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16) !important;
+}
+
+.btn-primary {
+    background: #15803d !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(21, 128, 61, 0.25) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #166534 !important;
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.3) !important;
+}
+
+.auth-tab.active {
+    color: #15803d !important;
+}
+
+.carousel-tag, .carousel-btn:hover {
+    background: #15803d !important;
+}
