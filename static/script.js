@@ -551,86 +551,661 @@ function populateMovementGatepasses() {
         : "<option value=''>No approved active gatepass available</option>";
 }
 
+
 async function recordMovement(type) {
     const gp = $("movementGatepass").value;
+
     if (!gp) {
-        toast("No approved gatepass selected.");
+        toast("No approved gatepass selected.", "error");
         return;
     }
+
     movementType = type;
-    $("cameraStatus").textContent = "Camera starting... Please center your face in the viewport.";
-    $("photoModal").classList.remove("hidden");
-    refreshIcons();
+
+    const modal = $("photoModal");
+    const video = $("camera");
+    const status = $("cameraStatus");
+    const captureBtn = modal.querySelector(".btn-primary");
+
+    modal.classList.remove("hidden");
+
+    status.textContent = "Initializing camera...";
+    captureBtn.disabled = true;
 
     try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({video: true});
-        $("camera").srcObject = cameraStream;
-        $("cameraStatus").textContent = "Camera active. Click 'Capture & Verify' to proceed.";
-    } catch {
-        $("cameraStatus").textContent = "Camera access denied. Photo verification requires camera permission.";
+        // Stop any previously opened camera
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error(
+                "Camera unavailable. Please use HTTPS and allow camera access."
+            );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        });
+
+        video.srcObject = cameraStream;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true;
+
+        // Wait until camera metadata is loaded
+        await new Promise((resolve, reject) => {
+            if (video.readyState >= 1) {
+                resolve();
+                return;
+            }
+
+            video.onloadedmetadata = resolve;
+
+            video.onerror = () => {
+                reject(new Error("Unable to load camera video."));
+            };
+
+            setTimeout(() => {
+                reject(new Error("Camera loading timed out."));
+            }, 12000);
+        });
+
+        await video.play();
+
+        // Wait until actual video frames are available
+        if (video.readyState < 2) {
+            await new Promise(resolve => {
+                video.onloadeddata = resolve;
+            });
+        }
+
+        if (!video.videoWidth || !video.videoHeight) {
+            throw new Error("Camera is not producing video frames.");
+        }
+
+        status.textContent =
+            "Camera ready. Position your face inside the frame.";
+
+        captureBtn.disabled = false;
+
+    } catch (error) {
+        console.error("Camera initialization:", error);
+
+        status.textContent = error.message;
+
+        captureBtn.disabled = true;
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
     }
 }
+
+
+
+async function recordMovement(type) {
+
+    const gp = $("movementGatepass").value;
+
+    if (!gp) {
+        toast("No approved gatepass selected.", "error");
+        return;
+    }
+
+    movementType = type;
+
+    const modal = $("photoModal");
+    const video = $("camera");
+    const status = $("cameraStatus");
+    const captureBtn = modal.querySelector(".btn-primary");
+
+    modal.classList.remove("hidden");
+
+    captureBtn.disabled = true;
+
+    status.textContent = "Starting camera...";
+
+    try {
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error(
+                "Camera unavailable. Please use HTTPS."
+            );
+        }
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(
+                track => track.stop()
+            );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        });
+
+        video.srcObject = cameraStream;
+        video.muted = true;
+        video.playsInline = true;
+
+        if (video.readyState < 1) {
+
+            await new Promise((resolve, reject) => {
+
+                video.onloadedmetadata = resolve;
+
+                video.onerror = () => reject(
+                    new Error("Unable to load camera.")
+                );
+
+                setTimeout(() => reject(
+                    new Error("Camera loading timed out.")
+                ), 12000);
+
+            });
+        }
+
+        await video.play();
+
+        if (video.readyState < 2) {
+
+            await new Promise(resolve => {
+                video.onloadeddata = resolve;
+            });
+        }
+
+        if (!video.videoWidth || !video.videoHeight) {
+            throw new Error("Camera video is not ready.");
+        }
+
+        status.textContent =
+            "Camera active. Position your face inside the frame.";
+
+        captureBtn.disabled = false;
+
+    } catch (error) {
+
+        console.error("Camera error:", error);
+
+        status.textContent = error.message;
+
+        captureBtn.disabled = true;
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(
+                track => track.stop()
+            );
+            cameraStream = null;
+        }
+    }
+}
+
 
 async function captureAndVerify() {
+
     const video = $("camera");
     const canvas = $("cameraCanvas");
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
-    canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+    const status = $("cameraStatus");
 
-    const photo = canvas.toDataURL("image/jpeg", 0.85);
-    $("cameraStatus").textContent = "Verifying biometric face signature...";
+    const captureBtn = $("photoModal")
+        .querySelector(".btn-primary");
 
-    const sendMovement = async (lat, lng) => {
-        try {
-            const result = await api("/api/movement", {
-                method: "POST",
-                body: JSON.stringify({
-                    event_type: movementType,
-                    gatepass_id: $("movementGatepass").value,
-                    photo,
-                    latitude: lat,
-                    longitude: lng
-                })
-            });
-            toast(result.message + (result.photo_verified ? " Face verified successfully." : ""));
-            closeModal();
-            loadStudentMovements();
-        } catch (err) {
-            $("cameraStatus").textContent = err.message;
-        }
-    };
+    if (
+        !cameraStream ||
+        video.readyState < 2 ||
+        !video.videoWidth ||
+        !video.videoHeight
+    ) {
+        status.textContent =
+            "Camera is not ready. Please wait.";
+        return;
+    }
 
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            p => sendMovement(p.coords.latitude, p.coords.longitude),
-            () => sendMovement(null, null),
-            {enableHighAccuracy: true, timeout: 8000}
+    captureBtn.disabled = true;
+
+    try {
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
         );
-    } else {
-        sendMovement(null, null);
+
+        const photo = canvas.toDataURL(
+            "image/jpeg",
+            0.92
+        );
+
+        if (photo.length < 5000) {
+            throw new Error("Invalid captured image.");
+        }
+
+        status.textContent =
+            "Comparing your face with your registration photo...";
+
+        const sendMovement = async (lat, lng) => {
+
+            try {
+
+                const result = await api("/api/movement", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        event_type: movementType,
+                        gatepass_id: $("movementGatepass").value,
+                        photo: photo,
+                        latitude: lat,
+                        longitude: lng
+                    })
+                });
+
+                toast(result.message, "success");
+
+                closeModal();
+
+                await loadStudentMovements();
+
+            } catch (error) {
+
+                console.error("Verification failed:", error);
+
+                status.textContent = error.message;
+
+                captureBtn.disabled = false;
+            }
+        };
+
+        // GPS is optional
+        if (navigator.geolocation) {
+
+            navigator.geolocation.getCurrentPosition(
+                position => sendMovement(
+                    position.coords.latitude,
+                    position.coords.longitude
+                ),
+                () => sendMovement(null, null),
+                {
+                    enableHighAccuracy: true,
+                    timeout: 8000
+                }
+            );
+
+        } else {
+
+            sendMovement(null, null);
+
+        }
+
+    } catch (error) {
+
+        status.textContent = error.message;
+        captureBtn.disabled = false;
+
     }
 }
 
+
 function closeModal() {
-    if (cameraStream) cameraStream.getTracks().forEach(t => t.stop());
-    cameraStream = null;
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(
+            track => track.stop()
+        );
+
+        cameraStream = null;
+    }
+
     $("photoModal").classList.add("hidden");
+
     const box = $("photoModal").querySelector(".modal-box");
-    box.innerHTML = `<button class="close-btn" onclick="closeModal()"><i data-lucide="x"></i></button>
+
+    box.innerHTML = `
+        <button class="close-btn" onclick="closeModal()">
+            <i data-lucide="x"></i>
+        </button>
+
         <div class="modal-header">
             <h3>Photo Verification</h3>
-            <p class="muted">Align your face in front of the camera before recording entry or exit.</p>
+
+            <p class="muted">
+                Align your face in front of the camera
+                before recording entry or exit.
+            </p>
         </div>
+
         <div class="camera-viewport">
-            <video id="camera" autoplay playsinline></video>
-            <canvas id="cameraCanvas" class="hidden"></canvas>
+
+            <video
+                id="camera"
+                autoplay
+                playsinline
+                muted>
+            </video>
+
+            <canvas
+                id="cameraCanvas"
+                class="hidden">
+            </canvas>
+
             <div class="camera-overlay-frame"></div>
+
         </div>
-        <button class="btn btn-primary full" onclick="captureAndVerify()"><i data-lucide="camera"></i> Capture & Verify</button>
-        <p id="cameraStatus" class="camera-status-text"></p>`;
+
+        <button
+            class="btn btn-primary full"
+            onclick="captureAndVerify()"
+            disabled>
+
+            <i data-lucide="camera"></i>
+            Capture & Verify
+
+        </button>
+
+        <p id="cameraStatus" class="camera-status-text">
+            Camera is not started.
+        </p>
+    `;
+
     refreshIcons();
 }
+
+
+
+async function recordMovement(type) {
+
+    const gp = $("movementGatepass").value;
+
+    if (!gp) {
+        toast("No approved gatepass selected.", "error");
+        return;
+    }
+
+    movementType = type;
+
+    const modal = $("photoModal");
+    const video = $("camera");
+    const status = $("cameraStatus");
+    const captureBtn = modal.querySelector(".btn-primary");
+
+    modal.classList.remove("hidden");
+
+    captureBtn.disabled = true;
+
+    status.textContent = "Starting camera...";
+
+    try {
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error(
+                "Camera unavailable. Please use HTTPS."
+            );
+        }
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(
+                track => track.stop()
+            );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        });
+
+        video.srcObject = cameraStream;
+        video.muted = true;
+        video.playsInline = true;
+
+        if (video.readyState < 1) {
+
+            await new Promise((resolve, reject) => {
+
+                video.onloadedmetadata = resolve;
+
+                video.onerror = () => reject(
+                    new Error("Unable to load camera.")
+                );
+
+                setTimeout(() => reject(
+                    new Error("Camera loading timed out.")
+                ), 12000);
+
+            });
+        }
+
+        await video.play();
+
+        if (video.readyState < 2) {
+
+            await new Promise(resolve => {
+                video.onloadeddata = resolve;
+            });
+        }
+
+        if (!video.videoWidth || !video.videoHeight) {
+            throw new Error("Camera video is not ready.");
+        }
+
+        status.textContent =
+            "Camera active. Position your face inside the frame.";
+
+        captureBtn.disabled = false;
+
+    } catch (error) {
+
+        console.error("Camera error:", error);
+
+        status.textContent = error.message;
+
+        captureBtn.disabled = true;
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(
+                track => track.stop()
+            );
+            cameraStream = null;
+        }
+    }
+}
+
+
+async function captureAndVerify() {
+
+    const video = $("camera");
+    const canvas = $("cameraCanvas");
+    const status = $("cameraStatus");
+
+    const captureBtn = $("photoModal")
+        .querySelector(".btn-primary");
+
+    if (
+        !cameraStream ||
+        video.readyState < 2 ||
+        !video.videoWidth ||
+        !video.videoHeight
+    ) {
+        status.textContent =
+            "Camera is not ready. Please wait.";
+        return;
+    }
+
+    captureBtn.disabled = true;
+
+    try {
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        const photo = canvas.toDataURL(
+            "image/jpeg",
+            0.92
+        );
+
+        if (photo.length < 5000) {
+            throw new Error("Invalid captured image.");
+        }
+
+        status.textContent =
+            "Comparing your face with your registration photo...";
+
+        const sendMovement = async (lat, lng) => {
+
+            try {
+
+                const result = await api("/api/movement", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        event_type: movementType,
+                        gatepass_id: $("movementGatepass").value,
+                        photo: photo,
+                        latitude: lat,
+                        longitude: lng
+                    })
+                });
+
+                toast(result.message, "success");
+
+                closeModal();
+
+                await loadStudentMovements();
+
+            } catch (error) {
+
+                console.error("Verification failed:", error);
+
+                status.textContent = error.message;
+
+                captureBtn.disabled = false;
+            }
+        };
+
+        // GPS is optional
+        if (navigator.geolocation) {
+
+            navigator.geolocation.getCurrentPosition(
+                position => sendMovement(
+                    position.coords.latitude,
+                    position.coords.longitude
+                ),
+                () => sendMovement(null, null),
+                {
+                    enableHighAccuracy: true,
+                    timeout: 8000
+                }
+            );
+
+        } else {
+
+            sendMovement(null, null);
+
+        }
+
+    } catch (error) {
+
+        status.textContent = error.message;
+        captureBtn.disabled = false;
+
+    }
+}
+
+
+function closeModal() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(
+            track => track.stop()
+        );
+
+        cameraStream = null;
+    }
+
+    $("photoModal").classList.add("hidden");
+
+    const box = $("photoModal").querySelector(".modal-box");
+
+    box.innerHTML = `
+        <button class="close-btn" onclick="closeModal()">
+            <i data-lucide="x"></i>
+        </button>
+
+        <div class="modal-header">
+            <h3>Photo Verification</h3>
+
+            <p class="muted">
+                Align your face in front of the camera
+                before recording entry or exit.
+            </p>
+        </div>
+
+        <div class="camera-viewport">
+
+            <video
+                id="camera"
+                autoplay
+                playsinline
+                muted>
+            </video>
+
+            <canvas
+                id="cameraCanvas"
+                class="hidden">
+            </canvas>
+
+            <div class="camera-overlay-frame"></div>
+
+        </div>
+
+        <button
+            class="btn btn-primary full"
+            onclick="captureAndVerify()"
+            disabled>
+
+            <i data-lucide="camera"></i>
+            Capture & Verify
+
+        </button>
+
+        <p id="cameraStatus" class="camera-status-text">
+            Camera is not started.
+        </p>
+    `;
+
+    refreshIcons();
+}
+
 
 async function loadStudentMovements() {
     const data = await api("/api/movements");
