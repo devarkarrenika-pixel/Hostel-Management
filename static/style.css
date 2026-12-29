@@ -3826,3 +3826,153 @@ input:focus, select:focus, textarea:focus {
     border-radius: 4px !important;
     color: #a51c30 !important;
 }
+
+
+/* =============================================
+   EDITORIAL CAMPUS CAROUSEL & SUBTLE ANIMATIONS
+   ============================================= */
+@keyframes editorialFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-card, .stat-card, .card {
+    animation: editorialFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.campus-carousel {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    height: 220px;
+    margin: 0 auto 1.25rem auto;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #e2dfd9;
+    box-shadow: 0 4px 16px rgba(30, 30, 30, 0.08);
+    background: #1e1e1e;
+}
+
+.carousel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.carousel-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1);
+    transition: transform 6s ease-out;
+}
+
+.carousel-slide.active img {
+    transform: scale(1.05);
+}
+
+.carousel-caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(180deg, rgba(20, 20, 20, 0.05) 0%, rgba(20, 20, 20, 0.78) 100%);
+    color: #ffffff;
+}
+
+.carousel-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: #a51c30;
+    color: #ffffff;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-bottom: 6px;
+}
+
+.carousel-caption h3 {
+    font-family: var(--font-heading) !important;
+    font-size: 1.2rem;
+    color: #ffffff !important;
+    margin: 0 0 4px 0;
+}
+
+.carousel-caption p {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: rgba(20, 20, 20, 0.55);
+    color: #ffffff;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    transition: background 0.2s ease;
+}
+
+.carousel-btn:hover {
+    background: #a51c30;
+}
+
+.carousel-prev { left: 10px; }
+.carousel-next { right: 10px; }
+
+.carousel-dots {
+    position: absolute;
+    bottom: 12px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+}
+
+.carousel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: background 0.2s ease, width 0.2s ease;
+}
+
+.carousel-dot.active {
+    background: #ffffff;
+    width: 18px;
+}

@@ -2914,3 +2914,49 @@ function renderAllRecordsTab() {
     }
     refreshIcons();
 }
+
+
+// =============================================
+// EDITORIAL CAMPUS CAROUSEL
+// =============================================
+let carouselIndex = 0;
+let carouselTimer = null;
+
+function initCampusCarousel() {
+    const carousel = $("campusCarousel");
+    if (!carousel) return;
+    const slides = carousel.querySelectorAll(".carousel-slide");
+    const dotsContainer = $("carouselDots");
+    if (!slides.length || !dotsContainer) return;
+
+    dotsContainer.innerHTML = "";
+    slides.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "carousel-dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+        dot.onclick = () => goToCarousel(idx);
+        dotsContainer.appendChild(dot);
+    });
+
+    if (carouselTimer) clearInterval(carouselTimer);
+    carouselTimer = setInterval(() => moveCarousel(1), 5500);
+}
+
+function goToCarousel(idx) {
+    const carousel = $("campusCarousel");
+    if (!carousel) return;
+    const slides = carousel.querySelectorAll(".carousel-slide");
+    const dots = carousel.querySelectorAll(".carousel-dot");
+    if (!slides.length) return;
+
+    carouselIndex = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("active", i === carouselIndex));
+    dots.forEach((d, i) => d.classList.toggle("active", i === carouselIndex));
+}
+
+function moveCarousel(step) {
+    goToCarousel(carouselIndex + step);
+}
+
+document.addEventListener("DOMContentLoaded", initCampusCarousel);

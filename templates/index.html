@@ -179,6 +179,37 @@
 <!-- ===== AUTHENTICATION PAGE ===== -->
 <section id="authPage" class="auth-page" aria-label="Authentication">
     <div class="auth-container">
+        <div class="campus-carousel" id="campusCarousel" aria-label="Campus Highlights">
+            <div class="carousel-track">
+                <div class="carousel-slide active">
+                    <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80" alt="University Campus Architecture" loading="lazy">
+                    <div class="carousel-caption">
+                        <span class="carousel-tag">Campus Safety</span>
+                        <h3>Verified Student Movement</h3>
+                        <p>Biometric face verification and real-time gatepass tracking for every hostel resident.</p>
+                    </div>
+                </div>
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80" alt="Academic & Hostel Community" loading="lazy">
+                    <div class="carousel-caption">
+                        <span class="carousel-tag">Digital Approvals</span>
+                        <h3>Instant Warden &amp; Security Sync</h3>
+                        <p>Streamlined leave requests, QR pass scanning, and automated entry-exit logs.</p>
+                    </div>
+                </div>
+                <div class="carousel-slide">
+                    <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80" alt="Engineering Institution Grounds" loading="lazy">
+                    <div class="carousel-caption">
+                        <span class="carousel-tag">DPCOE Pune</span>
+                        <h3>24/7 Hostel Administration</h3>
+                        <p>Transparent records, emergency alerts, and maintenance support in one portal.</p>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="carousel-btn carousel-prev" onclick="moveCarousel(-1)" aria-label="Previous slide">&#8249;</button>
+            <button type="button" class="carousel-btn carousel-next" onclick="moveCarousel(1)" aria-label="Next slide">&#8250;</button>
+            <div class="carousel-dots" id="carouselDots" aria-label="Slide indicators"></div>
+        </div>
         <div class="auth-card">
             <div class="brand">
                 <div class="brand-icon-wrapper" aria-hidden="true">
