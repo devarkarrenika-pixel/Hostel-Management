@@ -263,7 +263,7 @@ def _unique_face_boxes(boxes):
 
 def detect_face_boxes(image_path):
     """Return distinct frontal-face boxes using Haar cascade with a lenient fallback."""
-    if not CV2_AVAILABLE:
+    if not CV2_AVAILABLE or not hasattr(cv2, "CascadeClassifier"):
         return None
 
     img = cv2.imread(image_path)
