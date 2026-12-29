@@ -443,6 +443,8 @@ def page_not_found(e):
 
 @app.errorhandler(500)
 def internal_error(e):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "message": f"Server error: {e}"}), 500
     return render_template("404.html", error_code=500), 500
 
 
@@ -466,6 +468,14 @@ def domain_info():
 # ---------------------------------------------------------------------------
 @app.post("/api/register")
 def register():
+    try:
+        return _register_impl()
+    except Exception as exc:
+        app.logger.exception("Registration failed")
+        return jsonify({"ok": False, "message": f"Registration failed: {exc}"}), 500
+
+
+def _register_impl():
     data = request.get_json(silent=True) or {}
     required = ["name", "student_id", "room", "block", "floor", "branch", "contact", "email", "password"]
     if any(not str(data.get(k, "")).strip() for k in required):
